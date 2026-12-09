@@ -1,0 +1,3570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>OpenLyrics Cast — Controle</title>
+  <style>
+    :root {
+      --bg-abyss: #030A24;
+      --bg-navy: #061445;
+      --bg-royal: #0C287A;
+      --surface-card: rgba(11, 32, 100, 0.76);
+      --surface-elevated: #0F2A7D;
+      --surface-active: rgba(20, 200, 255, 0.18);
+      --hope-cyan: #14C8FF;
+      --hope-sky: #38BDF8;
+      --hope-electric: #0095FF;
+      --cta-ink: #031033;
+      --peace-white: #FFFFFF;
+      --text-muted: #BBD6F8;
+      --olive-live: #22C55E;
+      --amber-chorus: #FBBF24;
+      --danger: #FB7185;
+      --border-soft: rgba(56, 189, 248, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.28) transparent;
+    }
+
+    *::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    *::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.28);
+      border-radius: 999px;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      background: linear-gradient(180deg, var(--bg-navy) 0%, var(--bg-abyss) 100%);
+      color: var(--peace-white);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    svg.ico {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    svg.ico-sm {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 680px;
+      margin: 0 auto;
+      position: relative;
+      background: linear-gradient(180deg, var(--bg-navy) 0%, var(--bg-abyss) 100%);
+    }
+
+    /* Top Bar */
+    .topbar {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 14px;
+      background: rgba(3, 10, 36, 0.9);
+      border-bottom: 1px solid var(--border-soft);
+      backdrop-filter: blur(12px);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .hope-dove-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 50% 45%, rgba(20, 200, 255, 0.28) 0%, rgba(12, 40, 122, 0.92) 78%);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(20, 200, 255, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-dove {
+      width: 30px;
+      height: 22px;
+      display: block;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      color: var(--peace-white);
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--hope-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .conn-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      background: rgba(11, 32, 100, 0.85);
+      color: var(--peace-white);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      max-width: 52%;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .conn-btn.is-ok {
+      border-color: rgba(34, 197, 94, 0.48);
+    }
+
+    .conn-btn span.conn-txt {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+    }
+
+    .dot.ok {
+      background: var(--olive-live);
+      box-shadow: 0 0 9px var(--olive-live);
+    }
+
+    .dot.warn {
+      background: var(--amber-chorus);
+      box-shadow: 0 0 9px var(--amber-chorus);
+    }
+
+    /* Main Scrollable Area */
+    .main-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 13px;
+      box-shadow: 0 10px 24px rgba(2, 6, 23, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: var(--surface-elevated);
+      color: var(--peace-white);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 90ms ease, background 140ms ease, border-color 140ms ease;
+    }
+
+    .btn:active {
+      transform: scale(0.975);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--hope-electric), var(--hope-cyan));
+      color: var(--cta-ink);
+      border-color: transparent;
+      font-weight: 800;
+    }
+
+    .btn-success {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(34, 197, 94, 0.52);
+      color: #86EFAC;
+    }
+
+    .btn-amber {
+      background: rgba(251, 191, 36, 0.15);
+      border-color: rgba(251, 191, 36, 0.48);
+      color: var(--amber-chorus);
+    }
+
+    .btn-danger {
+      background: rgba(251, 113, 133, 0.14);
+      border-color: rgba(251, 113, 133, 0.4);
+      color: #FDA4AF;
+    }
+
+    .btn-sm {
+      min-height: 40px;
+      padding: 0 12px;
+      font-size: 0.82rem;
+      border-radius: 11px;
+    }
+
+    .btn-icon {
+      min-height: 40px;
+      min-width: 40px;
+      padding: 0 10px;
+    }
+
+    .btn[disabled] {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="search"],
+    textarea,
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      background: rgba(3, 10, 36, 0.74);
+      color: var(--peace-white);
+      font-size: 0.92rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--hope-cyan);
+      box-shadow: 0 0 0 3px rgba(20, 200, 255, 0.18);
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: rgba(187, 214, 248, 0.62);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 112px;
+      line-height: 1.48;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(20, 200, 255, 0.14);
+      color: var(--hope-cyan);
+      border: 1px solid rgba(20, 200, 255, 0.34);
+      white-space: nowrap;
+    }
+
+    .pill.chorus {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: var(--amber-chorus);
+    }
+
+    .pill.live {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: rgba(34, 197, 94, 0.6);
+      color: #86EFAC;
+    }
+
+    /* Live Mini-TV Stage Monitor */
+    .hope-mini-tv {
+      border-radius: 16px;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      background: var(--surface-card);
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 12px 26px rgba(2, 6, 23, 0.45);
+    }
+
+    .hope-mini-tv-head {
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(3, 10, 36, 0.48);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+    }
+
+    .live-song-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--peace-white);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .live-song-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hope-mini-tv-screen {
+      min-height: 128px;
+      padding: 32px 14px 14px;
+      background:
+        radial-gradient(ellipse 85% 80% at 50% 45%, rgba(20, 200, 255, 0.22) 0%, rgba(12, 40, 122, 0.85) 56%, #030A24 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .hope-tv-meta-badge {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(34, 197, 94, 0.22);
+      border: 1px solid rgba(34, 197, 94, 0.62);
+      color: #86EFAC;
+    }
+
+    .hope-tv-meta-badge.mode-alt {
+      background: rgba(20, 200, 255, 0.18);
+      border-color: rgba(20, 200, 255, 0.5);
+      color: var(--hope-cyan);
+    }
+
+    .hope-tv-scale-badge {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hope-tv-preview-lines {
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--peace-white);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+      max-width: 100%;
+    }
+
+    /* Stanza Queue */
+    .stanza-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-bottom: 6px;
+    }
+
+    .stanza-card {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      border-left: 4px solid rgba(56, 189, 248, 0.36);
+      background: rgba(11, 32, 100, 0.72);
+      color: var(--peace-white);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      touch-action: manipulation;
+      transition: border-color 140ms ease, background 140ms ease, transform 90ms ease;
+    }
+
+    .stanza-card:active {
+      transform: scale(0.985);
+    }
+
+    .stanza-card.is-chorus {
+      border-left-color: var(--amber-chorus);
+    }
+
+    .stanza-card.on-air {
+      background: linear-gradient(135deg, rgba(20, 200, 255, 0.22) 0%, rgba(15, 42, 125, 0.94) 100%);
+      border-color: var(--hope-cyan);
+      border-left-color: var(--hope-cyan);
+      box-shadow: 0 0 0 1px rgba(20, 200, 255, 0.35), 0 10px 22px rgba(3, 10, 36, 0.45);
+    }
+
+    .stanza-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stanza-next-cue {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .stanza-text {
+      font-size: 0.98rem;
+      line-height: 1.46;
+      font-weight: 600;
+      white-space: pre-line;
+      color: var(--peace-white);
+    }
+
+    /* One-Handed Live Stage Dock */
+    .live-dock {
+      flex-shrink: 0;
+      padding: 10px 12px;
+      background: rgba(3, 10, 36, 0.96);
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dock-row {
+      display: grid;
+      grid-template-columns: 1fr 1.85fr;
+      gap: 8px;
+    }
+
+    .dock-tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .hope-util-btn {
+      min-height: 38px;
+      padding: 0 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: rgba(11, 32, 100, 0.76);
+      color: var(--peace-white);
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .hope-util-btn.amber {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: var(--amber-chorus);
+    }
+
+    .hope-util-btn.active {
+      background: rgba(20, 200, 255, 0.18);
+      border-color: var(--hope-cyan);
+      color: var(--hope-cyan);
+    }
+
+    .hope-util-btn[disabled] {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .hope-font-stepper {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: rgba(11, 32, 100, 0.76);
+      overflow: hidden;
+    }
+
+    .hope-font-stepper button {
+      border: none;
+      background: transparent;
+      color: var(--peace-white);
+      min-height: 38px;
+      padding: 0 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .hope-font-stepper span {
+      padding: 0 3px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Segmented Controls (Repertorio & Adicionar) */
+    .seg-bar {
+      display: grid;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 13px;
+      background: rgba(3, 10, 36, 0.74);
+      border: 1px solid var(--border-soft);
+    }
+
+    .seg-bar.cols-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .seg-bar.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .seg-btn {
+      min-height: 38px;
+      padding: 0 8px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 140ms ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-elevated);
+      border-color: rgba(20, 200, 255, 0.45);
+      color: var(--peace-white);
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-bar input {
+      flex: 1;
+    }
+
+    .song-item {
+      gap: 10px;
+    }
+
+    .song-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .star-icon-btn {
+      border: none;
+      background: transparent;
+      color: #64748B;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .star-icon-btn.is-starred {
+      color: var(--amber-chorus);
+      background: rgba(251, 191, 36, 0.12);
+    }
+
+    .result-card {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border-soft);
+      background: rgba(3, 10, 36, 0.68);
+      color: var(--peace-white);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #02081D;
+      border-top: 1px solid var(--border-soft);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      min-height: 60px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      transition: color 140ms ease;
+    }
+
+    .nav-btn.active {
+      color: var(--hope-cyan);
+    }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 22%;
+      right: 22%;
+      height: 2.5px;
+      border-radius: 0 0 4px 4px;
+      background: var(--hope-cyan);
+      box-shadow: 0 0 10px var(--hope-cyan);
+    }
+
+    /* Editor Bottom Sheet Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 22, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 10px 10px 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #061445;
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      border-bottom: none;
+      border-radius: 22px 22px 0 0;
+      padding: 10px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 -20px 48px rgba(0, 0, 0, 0.72);
+    }
+
+    .sheet-grab {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(187, 214, 248, 0.32);
+      margin: 0 auto 2px;
+      flex-shrink: 0;
+    }
+
+    .editor-stanza-box {
+      padding: 11px;
+      border-radius: 13px;
+      background: rgba(3, 10, 36, 0.62);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 140ms ease, box-shadow 140ms ease, transform 120ms ease;
+    }
+
+    .editor-stanza-box.is-dragging {
+      border-color: var(--hope-cyan);
+      background: rgba(15, 42, 125, 0.96);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(20, 200, 255, 0.45);
+      transform: scale(1.01);
+      position: relative;
+      z-index: 5;
+    }
+
+    .editor-stanza-box.just-moved,
+    .stanza-card.just-moved {
+      border-color: var(--hope-cyan);
+      box-shadow: 0 0 0 1px rgba(20, 200, 255, 0.45);
+    }
+
+    .ed-stanza-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ed-drag-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 36px;
+      padding: 0 7px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(11, 32, 100, 0.72);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      flex-shrink: 0;
+    }
+
+    .ed-drag-handle:active {
+      cursor: grabbing;
+      border-color: var(--hope-cyan);
+      color: var(--hope-cyan);
+      background: rgba(20, 200, 255, 0.16);
+    }
+
+    .ed-stanza-head select {
+      width: auto;
+      flex: 1;
+      min-width: 0;
+      min-height: 36px;
+      height: 36px;
+      padding: 6px 8px;
+      font-size: 0.85rem;
+    }
+
+    .ed-stanza-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .ed-mini-btn {
+      width: 34px;
+      height: 36px;
+      min-height: 36px;
+      padding: 0;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: var(--surface-elevated);
+      color: var(--peace-white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+    }
+
+    .ed-mini-btn:active {
+      transform: scale(0.94);
+    }
+
+    .ed-mini-btn.danger {
+      background: rgba(251, 113, 133, 0.14);
+      border-color: rgba(251, 113, 133, 0.4);
+      color: #FDA4AF;
+    }
+
+    .ed-mini-btn[disabled] {
+      opacity: 0.34;
+      pointer-events: none;
+    }
+
+    .live-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .live-reorder-banner {
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: rgba(20, 200, 255, 0.12);
+      border: 1px solid rgba(20, 200, 255, 0.36);
+      color: var(--hope-cyan);
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(16px);
+      background: #0B2064;
+      border: 1px solid var(--hope-cyan);
+      color: var(--peace-white);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 90;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .muted-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 28px 18px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .info-box {
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(20, 200, 255, 0.12);
+      border: 1px solid rgba(20, 200, 255, 0.32);
+    }
+
+    .warn-box {
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      color: #FDE68A;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Shared Emblema Radiante Symbol & Gradients -->
+  <svg width="0" height="0" style="position:absolute;overflow:hidden;pointer-events:none" aria-hidden="true">
+    <defs>
+      <radialGradient id="v5-haloGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#14C8FF" stop-opacity="0.28" />
+        <stop offset="55%" stop-color="#0095FF" stop-opacity="0.12" />
+        <stop offset="100%" stop-color="#14C8FF" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="v5-ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72" />
+        <stop offset="50%" stop-color="#14C8FF" stop-opacity="0.82" />
+        <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.28" />
+      </linearGradient>
+      <linearGradient id="v5-wingBright" x1="10%" y1="0%" x2="90%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" />
+        <stop offset="68%" stop-color="#E0F2FE" />
+        <stop offset="100%" stop-color="#BAE6FD" />
+      </linearGradient>
+      <linearGradient id="v5-wingBack" x1="15%" y1="0%" x2="85%" y2="100%">
+        <stop offset="0%" stop-color="#BAE6FD" />
+        <stop offset="100%" stop-color="#38BDF8" />
+      </linearGradient>
+      <g id="olc-emblem-v5">
+        <g transform="translate(110, 80)">
+          <circle cx="0" cy="0" r="68" fill="url(#v5-haloGlow)" />
+          <g stroke="#38BDF8" stroke-opacity="0.24" stroke-width="1.3" stroke-linecap="round">
+            <line x1="0" y1="-50" x2="0" y2="-36" />
+            <line x1="0" y1="36" x2="0" y2="50" />
+            <line x1="-50" y1="0" x2="-36" y2="0" />
+            <line x1="36" y1="0" x2="50" y2="0" />
+            <line x1="-35" y1="-35" x2="-25" y2="-25" />
+            <line x1="25" y1="25" x2="35" y2="35" />
+            <line x1="35" y1="-35" x2="25" y2="-25" />
+            <line x1="-25" y1="25" x2="-35" y2="35" />
+          </g>
+          <circle cx="0" cy="0" r="51" fill="none" stroke="#38BDF8" stroke-opacity="0.34" stroke-width="1" />
+          <circle cx="0" cy="0" r="64" fill="none" stroke="url(#v5-ringGrad)" stroke-width="1.4" stroke-dasharray="88 18 44 18 70 18" stroke-linecap="round" />
+          <path d="M0 -68 L1.6 -64 L5.6 -62.4 L1.6 -60.8 L0 -56.8 L-1.6 -60.8 L-5.6 -62.4 L-1.6 -64 Z" fill="#14C8FF" opacity="0.92" />
+          <circle cx="0" cy="64" r="1.9" fill="#BAE6FD" opacity="0.88" />
+          <circle cx="-64" cy="0" r="1.8" fill="#38BDF8" opacity="0.82" />
+        </g>
+        <path d="M116 83 C122 57, 144 37, 179 33 C170 42, 162 49, 155 53 C163 50, 170 49, 175 50 C163 60, 148 70, 130 85 Z" fill="url(#v5-wingBack)" stroke="#BAE6FD" stroke-width="0.9" stroke-linejoin="round" />
+        <path d="M123 81 C132 63, 148 49, 168 43 C156 54, 143 65, 129 82 Z" fill="#E0F2FE" opacity="0.45" />
+        <path d="M84 103 C66 105, 50 112, 39 121 C54 122, 70 116, 87 109 Z" fill="url(#v5-wingBack)" stroke="#BAE6FD" stroke-width="0.8" stroke-linejoin="round" />
+        <path d="M86 106 C69 113, 56 122, 49 131 C63 130, 76 122, 91 112 Z" fill="url(#v5-wingBright)" stroke="#E0F2FE" stroke-width="0.8" stroke-linejoin="round" />
+        <path d="M90 109 C78 119, 68 128, 64 136 C76 132, 86 123, 96 113 Z" fill="url(#v5-wingBack)" stroke="#BAE6FD" stroke-width="0.8" stroke-linejoin="round" />
+        <path d="M83 105 C92 92, 107 84, 124 80 C129 72, 133 63, 142 62 C149 61, 154 66, 154 72 C154 78, 148 82, 144 87 C137 102, 121 113, 99 113 C90 113, 85 110, 83 105 Z" fill="url(#v5-wingBright)" stroke="#E0F2FE" stroke-width="1.05" stroke-linejoin="round" />
+        <circle cx="145.5" cy="69" r="2.0" fill="#041036" />
+        <circle cx="146.2" cy="68.3" r="0.7" fill="#FFFFFF" />
+        <path d="M153.5 69 L164 72 L152.5 74.5 Z" fill="#FBBF24" />
+        <path d="M159 72 C171 73, 183 66, 193 53" stroke="#15803D" stroke-width="2.2" fill="none" stroke-linecap="round" />
+        <path d="M168 70 C167 64, 172 59, 177 59 C176 65, 172 69, 168 70 Z" fill="#22C55E" />
+        <path d="M173 72 C174 78, 179 82, 184 82 C183 76, 178 73, 173 72 Z" fill="#16A34A" />
+        <path d="M181 65 C179 59, 183 53, 189 52 C188 58, 185 63, 181 65 Z" fill="#4ADE80" />
+        <path d="M184 69 C188 74, 194 75, 198 72 C194 68, 188 67, 184 69 Z" fill="#22C55E" />
+        <path d="M190 56 C192 50, 197 46, 203 47 C200 53, 195 56, 190 56 Z" fill="#4ADE80" />
+        <path d="M113 82 C96 58, 69 40, 32 34 C41 43, 52 49, 64 53 C53 50, 44 50, 38 52 C48 60, 60 65, 72 68 C61 67, 53 68, 48 70 C62 79, 82 88, 104 92 Z" fill="url(#v5-wingBright)" stroke="#BAE6FD" stroke-width="1.05" stroke-linejoin="round" />
+        <path d="M110 83 C95 66, 76 53, 55 46 C71 57, 88 70, 105 87 Z" fill="#FFFFFF" opacity="0.72" />
+        <path d="M103 88 C89 77, 75 68, 60 62" fill="none" stroke="#BAE6FD" stroke-opacity="0.75" stroke-width="1" stroke-linecap="round" />
+      </g>
+    </defs>
+  </svg>
+
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="hope-dove-badge">
+          <svg class="brand-dove" viewBox="0 0 220 160" aria-hidden="true">
+            <use href="#olc-emblem-v5" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">OpenLyrics Cast</div>
+          <div id="header-group-name" class="brand-sub">Meu Grupo</div>
+        </div>
+      </div>
+
+      <button id="btn-conn-status" class="conn-btn" type="button">
+        <span id="conn-dot" class="dot warn"></span>
+        <span id="conn-text" class="conn-txt">Buscar TV</span>
+      </button>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area">
+      <!-- TAB 1: AO VIVO -->
+      <section id="tab-live" class="tab-pane active">
+        <div id="live-empty" class="card empty-box">
+          <div class="hope-dove-badge" style="width:58px;height:58px;border-radius:18px;">
+            <svg width="46" height="34" viewBox="0 0 220 160" aria-hidden="true">
+              <use href="#olc-emblem-v5" />
+            </svg>
+          </div>
+          <div style="font-weight:800;font-size:1.05rem;">Nenhuma música selecionada</div>
+          <p class="muted-note">
+            Escolha uma música no <strong>Repertório</strong> ou adicione uma nova para começar a projetar as estrofes na TV.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button class="btn btn-primary btn-sm" type="button" onclick="switchTab('library')">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              <span>Abrir Repertório</span>
+            </button>
+            <button class="btn btn-sm" type="button" onclick="switchTab('add')">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>Buscar / Ler Papel</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="live-active-wrap" style="display:none;flex-direction:column;gap:10px;">
+          <!-- Live Mini-TV Stage Monitor -->
+          <div class="hope-mini-tv">
+            <div class="hope-mini-tv-head">
+              <div style="min-width:0;">
+                <div id="live-song-title" class="live-song-title">Título</div>
+                <div id="live-song-artist" class="live-song-sub">Artista</div>
+              </div>
+              <div class="live-head-actions">
+                <button id="btn-reorder-active" class="hope-util-btn" style="min-height:32px;padding:0 9px;" type="button">
+                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 8 12 3 17 8"/><polyline points="7 16 12 21 17 16"/></svg>
+                  <span>Ordem</span>
+                </button>
+                <button id="btn-edit-active" class="hope-util-btn" style="min-height:32px;padding:0 10px;" type="button">
+                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  <span>Editar</span>
+                </button>
+              </div>
+            </div>
+            <div class="hope-mini-tv-screen">
+              <span id="tv-mode-badge" class="hope-tv-meta-badge mode-alt">Telão</span>
+              <span id="tv-font-scale-badge" class="hope-tv-scale-badge">100%</span>
+              <div id="tv-preview-content" class="hope-tv-preview-lines"></div>
+            </div>
+          </div>
+
+          <div id="live-reorder-banner" class="live-reorder-banner">
+            <span>Use ↑ ↓ para ajustar a sequência ao vivo</span>
+            <button id="btn-reorder-done" class="hope-util-btn active" style="min-height:28px;padding:0 10px;font-size:0.72rem;" type="button">Concluir</button>
+          </div>
+          <div id="stanza-list" class="stanza-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: REPERTORIO -->
+      <section id="tab-library" class="tab-pane">
+        <div class="seg-bar cols-2">
+          <button id="filter-setlist" class="seg-btn active" type="button">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.1 8.4 22 9.4 17 14.2 18.2 21 12 17.8 5.8 21 7 14.2 2 9.4 8.9 8.4 12 2"/></svg>
+            <span>Repertório</span>
+          </button>
+          <button id="filter-all" class="seg-btn" type="button">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span>Todas na TV</span>
+          </button>
+        </div>
+
+        <div class="search-bar">
+          <input id="lib-filter-input" type="search" placeholder="Filtrar músicas salvas na TV..." />
+          <button class="btn btn-primary btn-sm" type="button" onclick="switchTab('add')">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Nova</span>
+          </button>
+        </div>
+
+        <div id="library-list" style="display:flex;flex-direction:column;gap:9px;"></div>
+      </section>
+
+      <!-- TAB 3: ADICIONAR MUSICA -->
+      <section id="tab-add" class="tab-pane">
+        <div class="seg-bar cols-3">
+          <button id="sub-search" class="seg-btn active" type="button" onclick="switchAddSub('search')">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Buscar</span>
+          </button>
+          <button id="sub-camera" class="seg-btn" type="button" onclick="switchAddSub('camera')">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a2 2 0 0 1 2-2h2"/><path d="M16 3h2a2 2 0 0 1 2 2v2"/><path d="M20 17v2a2 2 0 0 1-2 2h-2"/><path d="M8 21H6a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+            <span>Ler Papel</span>
+          </button>
+          <button id="sub-paste" class="seg-btn" type="button" onclick="switchAddSub('paste')">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            <span>Colar Cifra</span>
+          </button>
+        </div>
+
+        <!-- Sub: Busca Letras.mus.br / Lyrics.ovh / LRCLIB -->
+        <div id="pane-add-search" style="display:flex;flex-direction:column;gap:11px;">
+          <div class="card">
+            <div style="font-weight:800;font-size:0.92rem;">Buscar Letra Online</div>
+            <div class="muted-note">
+              Consulta automática por <strong>nome ou trecho da letra</strong> (Letras.mus.br, Lyrics.ovh e LRCLIB) já dividindo em estrofes limpas.
+            </div>
+            <div class="search-bar">
+              <input id="online-query" type="search" placeholder="Nome da música ou trecho..." />
+              <button id="btn-online-search" class="btn btn-primary btn-sm" type="button">Buscar</button>
+            </div>
+            <div id="online-status" class="muted-note" style="display:none;"></div>
+            <div id="online-results" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+
+          <!-- Atalho Leitura de Folha com IA -->
+          <div class="card" style="background:linear-gradient(135deg, rgba(15,42,125,0.85), rgba(11,32,100,0.75));">
+            <div class="row-between">
+              <div style="font-weight:800;font-size:0.92rem;">Leitura de Folha com IA</div>
+              <span class="pill">Gemini Flash</span>
+            </div>
+            <p class="muted-note">
+              Fotografe a folha impressa ou manuscrita — a IA remove cifras e separa apenas a letra limpa para a TV.
+            </p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button id="btn-quick-cam-capture" class="btn btn-primary btn-sm" type="button">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                <span>Tirar Foto</span>
+              </button>
+              <button id="btn-quick-cam-gallery" class="btn btn-sm" type="button">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-4.5-4.5a1.5 1.5 0 0 0-2.1 0L6 19"/></svg>
+                <span>Galeria</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub: Camera IA OCR -->
+        <div id="pane-add-camera" class="card" style="display:none;">
+          <div class="row-between">
+            <div style="font-weight:800;font-size:0.95rem;">Escanear Folha de Papel do Cantor</div>
+            <span class="pill">Gemini Flash</span>
+          </div>
+          <p class="muted-note">
+            A IA lê a foto da folha (impressa ou à mão), <strong>remove cifras e anotações</strong> e separa apenas a letra limpa para a TV.
+          </p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+            <button id="btn-cam-capture" class="btn btn-primary" type="button">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z"/><circle cx="12" cy="13" r="3.5"/></svg>
+              <span>Tirar Foto</span>
+            </button>
+            <button id="btn-cam-gallery" class="btn" type="button">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-4.5-4.5a1.5 1.5 0 0 0-2.1 0L6 19"/></svg>
+              <span>Galeria</span>
+            </button>
+          </div>
+          <input id="web-file-input" type="file" accept="image/*" style="display:none;" />
+          <div id="ocr-status-box" class="muted-note info-box" style="display:none;"></div>
+          <div id="ocr-key-warning" class="muted-note warn-box" style="display:none;">
+            Nenhuma chave Gemini configurada ainda.
+            <button class="btn btn-amber btn-sm" type="button" style="margin-top:8px;width:100%;" onclick="switchTab('settings')">Configurar Chave Gratuita</button>
+          </div>
+        </div>
+
+        <!-- Sub: Colar Cifra / Texto -->
+        <div id="pane-add-paste" class="card" style="display:none;">
+          <div style="font-weight:800;font-size:0.95rem;">Colar Letra ou Cifra</div>
+          <p class="muted-note">
+            Pode colar direto do CifraClub ou WhatsApp com acordes (<code>G</code>, <code>Am7</code>, <code>D/F#</code>, <code>2x</code>). O limpador tira as cifras na hora.
+          </p>
+          <input id="paste-title" type="text" placeholder="Título da música (ex: Bondade de Deus)" />
+          <input id="paste-artist" type="text" placeholder="Cantor / Ministério (opcional)" />
+          <textarea id="paste-raw" placeholder="Cole aqui a letra ou cifra completa..."></textarea>
+          <button id="btn-clean-paste" class="btn btn-primary" type="button">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+            <span>Limpar Cifras e Pré-visualizar</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 4: AJUSTES -->
+      <section id="tab-settings" class="tab-pane">
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:0.95rem;">
+            <span style="color:var(--hope-cyan);">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><path d="M9 11a4.5 4.5 0 0 1 6 0"/><circle cx="12" cy="14" r="1" fill="currentColor"/></svg>
+            </span>
+            <span>Conexão Wi-Fi com a Android TV</span>
+          </div>
+          <p class="muted-note">
+            Celular e TV devem estar no mesmo Wi-Fi. As músicas ficam salvas na TV para qualquer celular conectado.
+          </p>
+          <button id="btn-scan-tvs" class="btn btn-primary btn-sm" style="min-height:44px;" type="button">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Procurar TV automaticamente</span>
+          </button>
+          <div id="discovered-tv-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div class="search-bar">
+            <input id="manual-ip-input" type="text" placeholder="Ex: 192.168.1.50:8765" />
+            <button id="btn-connect-manual" class="btn btn-sm" type="button">Conectar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:0.95rem;">
+            <svg width="26" height="19" viewBox="0 0 220 160" aria-hidden="true">
+              <use href="#olc-emblem-v5" />
+            </svg>
+            <span>Nome do Grupo / Evento na TV</span>
+          </div>
+          <div class="search-bar">
+            <input id="group-name-input" type="text" placeholder="Ex: Grupo de Louvor, Minha Igreja" />
+            <button id="btn-save-group-name" class="btn btn-sm" type="button">Aplicar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <span style="font-weight:800;font-size:0.95rem;">Chave Gemini IA (OCR)</span>
+            <span class="pill">gemini-3.8-flash</span>
+          </div>
+          <p class="muted-note">
+            Usada apenas para transcrever fotos das folhas do cantor. Você pode gerar uma chave gratuita em <code>aistudio.google.com</code>.
+          </p>
+          <div class="search-bar">
+            <input id="gemini-key-input" type="password" placeholder="Cole sua chave da API Gemini..." />
+            <button id="btn-toggle-key" class="btn btn-sm btn-icon" type="button" aria-label="Mostrar ou ocultar chave">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            </button>
+          </div>
+          <button id="btn-save-gemini-key" class="btn btn-success btn-sm" type="button">Salvar Chave no Celular</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ONE-HANDED LIVE STAGE DOCK -->
+    <div id="live-dock" class="live-dock" style="display:none;">
+      <div class="dock-row">
+        <button id="btn-prev-stanza" class="btn" type="button">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Anterior</span>
+        </button>
+        <button id="btn-next-stanza" class="btn btn-primary" type="button">
+          <span>Próxima Estrofe</span>
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+      <div class="dock-tools">
+        <button id="btn-jump-chorus" class="hope-util-btn amber" type="button">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 2 21 6 17 10"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 22 3 18 7 14"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span>Refrão</span>
+        </button>
+        <button id="btn-mode-prayer" class="hope-util-btn" type="button">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M5.6 5.6l2.1 2.1"/><path d="M18.4 5.6l-2.1 2.1"/><path d="M12 9c-2.5 3-3.5 5.5-3.5 8a3.5 3.5 0 0 0 7 0c0-2.5-1-5-3.5-8z"/></svg>
+          <span>Oração</span>
+        </button>
+        <button id="btn-mode-idle" class="hope-util-btn" type="button">
+          <svg width="22" height="16" viewBox="0 0 220 160" aria-hidden="true">
+            <use href="#olc-emblem-v5" />
+          </svg>
+          <span>Telão</span>
+        </button>
+        <div class="hope-font-stepper">
+          <button id="btn-font-down" type="button" aria-label="Diminuir fonte">A-</button>
+          <span id="dock-font-scale">100%</span>
+          <button id="btn-font-up" type="button" aria-label="Aumentar fonte">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM TAB BAR -->
+    <nav class="bottom-nav">
+      <button id="nav-live" class="nav-btn active" type="button" onclick="switchTab('live')">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2.5"/><path d="M8 21h8"/><path d="M12 17v4"/><polygon points="10 8 15 10.5 10 13 10 8" fill="currentColor"/></svg>
+        <span>Ao Vivo</span>
+      </button>
+      <button id="nav-library" class="nav-btn" type="button" onclick="switchTab('library')">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span>Repertório</span>
+      </button>
+      <button id="nav-add" class="nav-btn" type="button" onclick="switchTab('add')">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Adicionar</span>
+      </button>
+      <button id="nav-settings" class="nav-btn" type="button" onclick="switchTab('settings')">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.2" fill="#02081D"/><circle cx="15" cy="17" r="2.2" fill="#02081D"/></svg>
+        <span>Ajustes</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- SONG EDITOR / PREVIEW MODAL -->
+  <div id="editor-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="sheet-grab"></div>
+      <div class="row-between">
+        <strong style="font-size:1rem;">Revisar Letra antes de Projetar</strong>
+        <button class="btn btn-sm btn-icon" type="button" onclick="closeEditor()" aria-label="Fechar editor">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <input id="ed-title" type="text" placeholder="Título da música" />
+      <input id="ed-artist" type="text" placeholder="Artista / Ministério" />
+      <label style="display:flex;align-items:center;gap:10px;font-size:0.88rem;font-weight:600;color:var(--text-muted);cursor:pointer;">
+        <input id="ed-setlist" type="checkbox" checked style="width:20px;height:20px;min-height:20px;accent-color:var(--hope-cyan);" />
+        Incluir no Repertório de Hoje
+      </label>
+      <div class="muted-note" style="font-size:0.76rem;">
+        Use <strong>↑ ↓</strong> ou arraste <strong>⋮⋮</strong> para mudar a ordem das estrofes.
+      </div>
+      <div id="ed-stanzas" style="display:flex;flex-direction:column;gap:9px;"></div>
+      <button class="btn btn-sm" type="button" onclick="addEditorStanza()">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Adicionar Bloco / Estrofe</span>
+      </button>
+      <div id="ed-status" class="muted-note info-box" style="display:none;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;">
+        <button id="btn-editor-save-only" class="btn" type="button">Só Salvar</button>
+        <button id="btn-editor-save-open" class="btn btn-primary" type="button">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span>Salvar e Abrir</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const bridge = window.OpenLyricsBridge || null;
+      const ICONS = {
+        star: '<svg class="ico-sm" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.1 8.4 22 9.4 17 14.2 18.2 21 12 17.8 5.8 21 7 14.2 2 9.4 8.9 8.4 12 2"/></svg>',
+        starOutline: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><polygon points="12 2 15.1 8.4 22 9.4 17 14.2 18.2 21 12 17.8 5.8 21 7 14.2 2 9.4 8.9 8.4 12 2"/></svg>',
+        musicList: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+        edit: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+        trash: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>',
+        tvPlay: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+        wifiTv: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><path d="M9 11a4.5 4.5 0 0 1 6 0"/><circle cx="12" cy="14" r="1" fill="currentColor"/></svg>',
+        grip: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg>',
+        arrowUp: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>',
+        arrowDown: '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>'
+      };
+
+      function hopeDoveHtml(w, h) {
+        return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 220 160" aria-hidden="true">'
+          + '<use href="#olc-emblem-v5" />'
+          + '</svg>';
+      }
+
+      let serverUrl = "";
+      let tvHostIp = "";
+      let ws = null;
+      let wsTimer = null;
+      let pollTimer = null;
+      let pingTimer = null;
+      let wasWsClosed = false;
+      let lastSeq = 0;
+      let cmdSeq = 1;
+      let renderedSongKey = "";
+      let lastSongsFingerprint = "";
+      let currentTab = "live";
+      let libraryFilter = "setlist";
+      let appState = null;
+      let editingSong = null;
+      const pendingNative = {};
+      let reqSeq = 1;
+      let ocrWatchdogTimer = null;
+      let ocrAbortController = null;
+      let tvOnline = false;
+      let isSavingSong = false;
+      let isSyncingLocalSongs = false;
+      let lastLocalPreviewToastAt = 0;
+      let liveReorderMode = false;
+      let lastLiveSongId = "";
+      let pendingLiveHighlightIdx = -1;
+      let activeDrag = null;
+
+      function getPref(k, def) {
+        if (bridge && typeof bridge.getPref === "function") {
+          return bridge.getPref(k, def);
+        }
+        try {
+          const v = localStorage.getItem("openlyricscast_" + k);
+          return v !== null ? v : def;
+        } catch (e) {
+          return def;
+        }
+      }
+
+      function setPref(k, v) {
+        if (bridge && typeof bridge.setPref === "function") {
+          bridge.setPref(k, String(v));
+        }
+        try {
+          localStorage.setItem("openlyricscast_" + k, String(v));
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.classList.remove("show"); }, 2600);
+      }
+
+      function cloneSong(song) {
+        return JSON.parse(JSON.stringify(song));
+      }
+
+      function stripClientSongFields(song) {
+        const clean = cloneSong(song);
+        delete clean.pendingSync;
+        return clean;
+      }
+
+      function generateSongId() {
+        return "song-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+      }
+
+      function generateStanzaId() {
+        return "st-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+      }
+
+      function loadLocalSongs() {
+        try {
+          const raw = getPref("localSongs", "[]");
+          const list = JSON.parse(raw || "[]");
+          return Array.isArray(list) ? list : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveLocalSongs(list) {
+        try {
+          setPref("localSongs", JSON.stringify(Array.isArray(list) ? list : []));
+        } catch (e) {}
+      }
+
+      function upsertLocalSong(song, pendingSync) {
+        const stored = cloneSong(song);
+        if (!stored.id) stored.id = generateSongId();
+        if (!stored.updatedAt) stored.updatedAt = Date.now();
+        stored.pendingSync = !!pendingSync;
+        const list = loadLocalSongs();
+        const idx = list.findIndex(function (s) { return s && s.id === stored.id; });
+        if (idx >= 0) {
+          list[idx] = stored;
+        } else {
+          list.unshift(stored);
+        }
+        saveLocalSongs(list);
+        return stored;
+      }
+
+      function removeLocalSong(id) {
+        if (!id) return;
+        const list = loadLocalSongs().filter(function (s) { return s && s.id !== id; });
+        saveLocalSongs(list);
+      }
+
+      function mergeWithPendingLocalSongs(serverSongs) {
+        const merged = Array.isArray(serverSongs) ? serverSongs.slice() : [];
+        const local = loadLocalSongs();
+        local.forEach(function (ls) {
+          if (!ls || !ls.id || !ls.pendingSync) return;
+          const idx = merged.findIndex(function (ss) { return ss && ss.id === ls.id; });
+          if (idx >= 0) {
+            if (Number(ls.updatedAt || 0) >= Number(merged[idx].updatedAt || 0)) {
+              merged[idx] = cloneSong(ls);
+            }
+          } else {
+            merged.unshift(cloneSong(ls));
+          }
+        });
+        return merged;
+      }
+
+      function ensureLocalAppState() {
+        if (!appState || !appState.state) {
+          const localSongs = loadLocalSongs();
+          appState = {
+            type: "LOCAL_STATE",
+            ok: true,
+            seq: 0,
+            state: {
+              mode: "IDLE",
+              activeSongId: "",
+              activeStanzaIndex: 0,
+              fontScale: 1.0,
+              groupName: getPref("groupName", "Meu Grupo") || "Meu Grupo"
+            },
+            activeSong: null,
+            songs: localSongs,
+            clients: 0
+          };
+        } else if (!Array.isArray(appState.songs)) {
+          appState.songs = loadLocalSongs();
+        }
+        return appState;
+      }
+
+      function syncPendingLocalSongs() {
+        if (!serverUrl || !tvOnline || isSyncingLocalSongs) return;
+        const pending = loadLocalSongs().filter(function (s) { return s && s.pendingSync === true; });
+        if (pending.length === 0) return;
+        isSyncingLocalSongs = true;
+        let syncedCount = 0;
+
+        function pushNext(idx) {
+          if (idx >= pending.length || !serverUrl || !tvOnline) {
+            isSyncingLocalSongs = false;
+            if (syncedCount > 0) {
+              showToast("Músicas salvas no celular sincronizadas com a TV!");
+            }
+            return;
+          }
+          const songToPush = stripClientSongFields(pending[idx]);
+          const controller = typeof AbortController === "function" ? new AbortController() : null;
+          const timer = controller ? setTimeout(function () {
+            try { controller.abort(); } catch (e) {}
+          }, 5000) : null;
+          const opts = {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(songToPush)
+          };
+          if (controller) opts.signal = controller.signal;
+
+          fetch(serverUrl + "/api/songs", opts)
+            .then(function (r) {
+              if (timer) clearTimeout(timer);
+              return r.text().then(function (txt) {
+                let data = null;
+                try { data = JSON.parse(txt); } catch (e) {}
+                if (!r.ok || !data || data.ok === false) {
+                  throw new Error("HTTP " + r.status);
+                }
+                return data;
+              });
+            })
+            .then(function (data) {
+              const saved = data.savedSong || songToPush;
+              upsertLocalSong(saved, false);
+              if (appState && appState.state && appState.state.activeSongId === songToPush.id && saved.id && saved.id !== songToPush.id) {
+                appState.state.activeSongId = saved.id;
+                appState.activeSong = saved;
+              }
+              applyServerState(data);
+              syncedCount++;
+            })
+            .catch(function () {
+              if (timer) clearTimeout(timer);
+            })
+            .then(function () {
+              pushNext(idx + 1);
+            });
+        }
+
+        pushNext(0);
+      }
+
+      function normalizeServerUrl(raw) {
+        let s = (raw || "").trim();
+        if (!s) return "";
+        if (!/^https?:\/\//i.test(s)) s = "http://" + s;
+        s = s.replace(/\/+$/, "");
+        if (!/:\d+$/.test(s)) s += ":8765";
+        return s;
+      }
+
+      function setConnUi(status, label) {
+        const btn = document.getElementById("btn-conn-status");
+        const dot = document.getElementById("conn-dot");
+        const txt = document.getElementById("conn-text");
+        dot.className = "dot " + (status === "ok" ? "ok" : (status === "warn" ? "warn" : ""));
+        btn.classList.toggle("is-ok", status === "ok");
+        txt.textContent = label;
+      }
+
+      function connectToServer(rawUrl) {
+        const url = normalizeServerUrl(rawUrl);
+        if (!url) return;
+        const urlChanged = serverUrl && serverUrl !== url;
+        if (urlChanged) appState = null;
+        ensureLocalAppState();
+        tvOnline = false;
+        serverUrl = url;
+        tvHostIp = url.replace(/^https?:\/\//, "").split(":")[0];
+        lastSeq = 0;
+        wasWsClosed = false;
+        renderedSongKey = "";
+        lastSongsFingerprint = "";
+        setPref("serverUrl", url);
+        document.getElementById("manual-ip-input").value = url.replace(/^https?:\/\//, "");
+        setConnUi("warn", "Conectando...");
+        if (ws) {
+          try { ws.onclose = null; ws.close(); } catch (e) {}
+          ws = null;
+        }
+        clearTimeout(wsTimer);
+        clearInterval(pollTimer);
+        clearInterval(pingTimer);
+        fetchState();
+        openWs();
+        pollTimer = setInterval(function () {
+          if (!ws || ws.readyState !== WebSocket.OPEN) {
+            fetchState();
+          }
+        }, 3500);
+        pingTimer = setInterval(function () {
+          if (ws && ws.readyState === WebSocket.OPEN) {
+            try { ws.send('{"type":"PING"}'); } catch (e) {}
+          }
+        }, 3500);
+      }
+
+      function openWs() {
+        if (!serverUrl) return;
+        try {
+          const wsUrl = serverUrl.replace(/^http/, "ws") + "/ws?role=remote";
+          ws = new WebSocket(wsUrl);
+          ws.onopen = function () {
+            if (wasWsClosed) {
+              lastSeq = 0;
+              wasWsClosed = false;
+            }
+            tvOnline = true;
+            const host = tvHostIp || serverUrl.replace(/^https?:\/\//, "").split(":")[0];
+            setConnUi("ok", "TV " + host);
+            syncPendingLocalSongs();
+          };
+          ws.onmessage = function (ev) {
+            try {
+              const payload = JSON.parse(ev.data);
+              if (payload && payload.state) applyServerState(payload);
+            } catch (e) {}
+          };
+          ws.onclose = function () {
+            wasWsClosed = true;
+            tvOnline = false;
+            setConnUi("err", "Reconectando...");
+            wsTimer = setTimeout(openWs, 2000);
+          };
+          ws.onerror = function () {
+            try { ws.close(); } catch (e) {}
+          };
+        } catch (e) {
+          tvOnline = false;
+          setConnUi("err", "Sem conexão");
+          wsTimer = setTimeout(openWs, 2500);
+        }
+      }
+
+      function fetchState() {
+        if (!serverUrl) return;
+        fetch(serverUrl + "/api/state")
+          .then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.json();
+          })
+          .then(function (data) {
+            tvOnline = true;
+            const host = tvHostIp || serverUrl.replace(/^https?:\/\//, "").split(":")[0];
+            setConnUi("ok", "TV " + host);
+            applyServerState(data);
+            syncPendingLocalSongs();
+          })
+          .catch(function () {
+            tvOnline = false;
+            setConnUi("err", "TV offline");
+          });
+      }
+
+      function applyOptimisticState(cmd) {
+        if (!appState || !appState.state) return;
+        const st = appState.state;
+        const song = appState.activeSong;
+        const action = cmd.action || "";
+        let changed = false;
+
+        if (cmd.groupName) {
+          st.groupName = String(cmd.groupName).trim() || st.groupName;
+          changed = true;
+        }
+        if (typeof cmd.fontDelta === "number") {
+          st.fontScale = Math.max(0.7, Math.min(1.5, Math.round((Number(st.fontScale || 1) + cmd.fontDelta) * 20) / 20));
+          changed = true;
+        }
+
+        if (action === "tapStanza") {
+          if (cmd.songId && (!song || song.id !== cmd.songId) && Array.isArray(appState.songs)) {
+            const found = appState.songs.find(function (s) { return s.id === cmd.songId; });
+            if (found) appState.activeSong = found;
+          }
+          st.activeSongId = cmd.songId || st.activeSongId;
+          st.activeStanzaIndex = Number(cmd.index || 0);
+          st.mode = "LIVE";
+          changed = true;
+        } else if (action === "selectSong" && cmd.songId) {
+          if (Array.isArray(appState.songs)) {
+            const found = appState.songs.find(function (s) { return s.id === cmd.songId; });
+            if (found) appState.activeSong = found;
+          }
+          st.activeSongId = cmd.songId;
+          st.activeStanzaIndex = Number(cmd.index || 0);
+          if (cmd.goLive) st.mode = "LIVE";
+          changed = true;
+        } else if (action === "step" && song && Array.isArray(song.stanzas) && song.stanzas.length > 0) {
+          const delta = Number(cmd.delta || 0);
+          st.activeStanzaIndex = Math.max(0, Math.min(song.stanzas.length - 1, Number(st.activeStanzaIndex || 0) + delta));
+          st.mode = "LIVE";
+          changed = true;
+        } else if (action === "jumpChorus" && song && Array.isArray(song.stanzas)) {
+          for (let i = 0; i < song.stanzas.length; i++) {
+            if (isChorusLabel(song.stanzas[i].label)) {
+              st.activeStanzaIndex = i;
+              st.mode = "LIVE";
+              changed = true;
+              break;
+            }
+          }
+        } else if (action === "setMode" && cmd.mode) {
+          st.mode = cmd.mode;
+          changed = true;
+        }
+
+        if (changed) {
+          renderLiveTab();
+        }
+      }
+
+      function sendProjection(cmd) {
+        ensureLocalAppState();
+        const payloadCmd = Object.assign({}, cmd, {
+          cmdId: Date.now().toString(36) + "_" + (cmdSeq++)
+        });
+        applyOptimisticState(payloadCmd);
+        if (!serverUrl || !tvOnline) {
+          const now = Date.now();
+          if (now - lastLocalPreviewToastAt > 4000) {
+            lastLocalPreviewToastAt = now;
+            showToast("Prévia local no celular — conecte à Android TV em Ajustes para projetar na TV.");
+          }
+          return;
+        }
+        const json = JSON.stringify(payloadCmd);
+        if (bridge && typeof bridge.sendUdpCommand === "function" && tvHostIp) {
+          try {
+            bridge.sendUdpCommand(tvHostIp, json);
+          } catch (e) {}
+        }
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(json);
+          return;
+        }
+        fetch(serverUrl + "/api/projection", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: json
+        }).then(function (r) { return r.json(); })
+          .then(applyServerState)
+          .catch(function () { showToast("Erro ao enviar comando para a TV."); });
+      }
+
+      function applyServerState(payload) {
+        if (!payload || !payload.state) return;
+        const seq = Number(payload.seq || 0);
+        if (seq > 0) {
+          if (seq <= lastSeq) return;
+          lastSeq = seq;
+        }
+
+        const prevSongs = (appState && Array.isArray(appState.songs)) ? appState.songs : loadLocalSongs();
+        const prevActiveSong = appState ? appState.activeSong : null;
+
+        const songs = Array.isArray(payload.songs)
+          ? mergeWithPendingLocalSongs(payload.songs)
+          : prevSongs;
+        let activeSong;
+        if (Object.prototype.hasOwnProperty.call(payload, "activeSong")) {
+          activeSong = payload.activeSong;
+        } else if (payload.state.activeSongId) {
+          if (prevActiveSong && prevActiveSong.id === payload.state.activeSongId) {
+            activeSong = prevActiveSong;
+          } else {
+            activeSong = songs.find(function (s) { return s.id === payload.state.activeSongId; }) || null;
+          }
+        } else {
+          activeSong = null;
+        }
+
+        appState = {
+          type: payload.type,
+          ok: payload.ok,
+          seq: payload.seq,
+          state: payload.state,
+          activeSong: activeSong,
+          songs: songs,
+          clients: payload.clients
+        };
+
+        const st = payload.state;
+        const groupName = st.groupName || "Meu Grupo";
+        setPref("groupName", groupName);
+        document.getElementById("header-group-name").textContent = groupName;
+        const cellInput = document.getElementById("group-name-input");
+        if (document.activeElement !== cellInput) cellInput.value = groupName;
+
+        renderLiveTab();
+
+        if (Array.isArray(payload.songs)) {
+          const fp = JSON.stringify(songs.map(function (s) {
+            return s.id + ":" + (s.updatedAt || 0) + ":" + (s.inSetlist ? 1 : 0) + ":" + (s.pendingSync ? 1 : 0);
+          }));
+          if (fp !== lastSongsFingerprint) {
+            lastSongsFingerprint = fp;
+            renderLibraryTab();
+          }
+        }
+      }
+
+      function isChorusLabel(label) {
+        const low = (label || "").toLowerCase();
+        return low.includes("refr") || low.includes("coro") || low.includes("chorus");
+      }
+
+      function renderLiveTab() {
+        const song = appState ? appState.activeSong : null;
+        const st = appState ? appState.state : null;
+        const emptyEl = document.getElementById("live-empty");
+        const wrapEl = document.getElementById("live-active-wrap");
+        const dockEl = document.getElementById("live-dock");
+        const listEl = document.getElementById("stanza-list");
+        const reorderBtn = document.getElementById("btn-reorder-active");
+        const reorderBanner = document.getElementById("live-reorder-banner");
+
+        if (!song || !st) {
+          liveReorderMode = false;
+          lastLiveSongId = "";
+          pendingLiveHighlightIdx = -1;
+          renderedSongKey = "";
+          listEl.innerHTML = "";
+          emptyEl.style.display = "flex";
+          wrapEl.style.display = "none";
+          dockEl.style.display = currentTab === "live" ? "flex" : "none";
+          if (reorderBanner) reorderBanner.style.display = "none";
+          if (reorderBtn) {
+            reorderBtn.classList.remove("active");
+            reorderBtn.disabled = true;
+            const sp = reorderBtn.querySelector("span");
+            if (sp) sp.textContent = "Ordem";
+          }
+          document.getElementById("btn-prev-stanza").disabled = true;
+          document.getElementById("btn-next-stanza").disabled = true;
+          document.getElementById("btn-mode-prayer").classList.remove("active");
+          document.getElementById("btn-mode-idle").classList.remove("active");
+          return;
+        }
+
+        if (song.id !== lastLiveSongId) {
+          lastLiveSongId = song.id;
+          liveReorderMode = false;
+          pendingLiveHighlightIdx = -1;
+        }
+
+        emptyEl.style.display = "none";
+        wrapEl.style.display = "flex";
+        dockEl.style.display = currentTab === "live" ? "flex" : "none";
+        document.getElementById("btn-prev-stanza").disabled = false;
+        document.getElementById("btn-next-stanza").disabled = false;
+
+        const stanzas = song.stanzas || [];
+        if (stanzas.length <= 1 && liveReorderMode) {
+          liveReorderMode = false;
+        }
+        if (reorderBtn) {
+          reorderBtn.disabled = stanzas.length <= 1;
+          reorderBtn.classList.toggle("active", liveReorderMode);
+          const sp = reorderBtn.querySelector("span");
+          if (sp) sp.textContent = liveReorderMode ? "Concluir" : "Ordem";
+        }
+        if (reorderBanner) {
+          reorderBanner.style.display = liveReorderMode ? "flex" : "none";
+        }
+
+        const activeIdx = Math.max(0, Math.min(Math.max(0, stanzas.length - 1), Number(st.activeStanzaIndex || 0)));
+        const curStanza = stanzas[activeIdx] || null;
+        const scalePct = Math.round(Number(st.fontScale || 1) * 100) + "%";
+
+        document.getElementById("live-song-title").textContent = song.title || "Música";
+        const artistBase = song.artist || st.groupName || "Meu Grupo";
+        document.getElementById("live-song-artist").textContent = stanzas.length > 0
+          ? (artistBase + " · " + (activeIdx + 1) + "/" + stanzas.length)
+          : artistBase;
+
+        document.getElementById("tv-font-scale-badge").textContent = scalePct;
+        document.getElementById("dock-font-scale").textContent = scalePct;
+
+        const badge = document.getElementById("tv-mode-badge");
+        const previewEl = document.getElementById("tv-preview-content");
+        const groupName = st.groupName || "Meu Grupo";
+
+        document.getElementById("btn-mode-prayer").classList.toggle("active", st.mode === "PRAYER");
+        document.getElementById("btn-mode-idle").classList.toggle("active", st.mode === "IDLE");
+
+        if (st.mode === "LIVE") {
+          badge.className = "hope-tv-meta-badge";
+          badge.textContent = "● NO AR NA TV";
+          if (curStanza && curStanza.text) {
+            previewEl.innerHTML = curStanza.text.split("\n").slice(0, 4).map(escapeHtml).join("<br/>");
+          } else {
+            previewEl.textContent = song.title || "Ao Vivo";
+          }
+        } else if (st.mode === "PRAYER") {
+          badge.className = "hope-tv-meta-badge mode-alt";
+          badge.textContent = "Oração";
+          previewEl.innerHTML =
+            "<div style='display:flex;flex-direction:column;align-items:center;gap:4px;'>" +
+            hopeDoveHtml(46, 34) +
+            "<div style='font-size:0.86rem;font-weight:800;color:#FFFFFF;'>Momento de Oração</div>" +
+            "<div style='font-size:0.68rem;color:#BBD6F8;'>" + escapeHtml(groupName) + " · Foco na Palavra</div>" +
+            "</div>";
+        } else {
+          badge.className = "hope-tv-meta-badge mode-alt";
+          badge.textContent = "Telão";
+          previewEl.innerHTML =
+            "<div style='display:flex;flex-direction:column;align-items:center;gap:4px;'>" +
+            hopeDoveHtml(56, 41) +
+            "<div style='font-size:0.9rem;font-weight:800;letter-spacing:0.03em;color:#FFFFFF;'>" + escapeHtml(groupName) + "</div>" +
+            "<div style='font-size:0.68rem;color:#14C8FF;'>Telão em espera</div>" +
+            "</div>";
+        }
+
+        const hasChorus = stanzas.some(function (s) { return isChorusLabel(s.label); });
+        document.getElementById("btn-jump-chorus").disabled = !hasChorus;
+
+        const songKey = (liveReorderMode ? "R|" : "N|") + song.id + "|" + stanzas.map(function (s) {
+          return (s.id || "") + ":" + (s.label || "") + ":" + (s.text || "");
+        }).join("||");
+
+        if (renderedSongKey !== songKey) {
+          renderedSongKey = songKey;
+          listEl.innerHTML = "";
+          stanzas.forEach(function (stanza, idx) {
+            const onAir = st.mode === "LIVE" && activeIdx === idx;
+            const isNext = !onAir && st.mode === "LIVE" && idx === activeIdx + 1;
+            const isCh = isChorusLabel(stanza.label);
+
+            const card = document.createElement("div");
+            card.setAttribute("role", "button");
+            card.setAttribute("tabindex", "0");
+            card.className = "stanza-card" + (isCh ? " is-chorus" : "") + (onAir ? " on-air" : "");
+            if (pendingLiveHighlightIdx === idx) {
+              card.classList.add("just-moved");
+              setTimeout(function () { card.classList.remove("just-moved"); }, 650);
+            }
+
+            const top = document.createElement("div");
+            top.className = "row-between";
+
+            const leftGroup = document.createElement("div");
+            leftGroup.style.display = "flex";
+            leftGroup.style.alignItems = "center";
+            leftGroup.style.gap = "6px";
+
+            const numSpan = document.createElement("span");
+            numSpan.className = "stanza-num";
+            numSpan.textContent = (idx + 1 < 10 ? "0" : "") + (idx + 1);
+
+            const lbl = document.createElement("span");
+            lbl.className = "pill" + (isCh ? " chorus" : "");
+            lbl.textContent = stanza.label || ("Verso " + (idx + 1));
+
+            leftGroup.appendChild(numSpan);
+            leftGroup.appendChild(lbl);
+            top.appendChild(leftGroup);
+
+            const rightGroup = document.createElement("div");
+            rightGroup.style.display = "flex";
+            rightGroup.style.alignItems = "center";
+            rightGroup.style.gap = "6px";
+
+            const liveTag = document.createElement("span");
+            liveTag.className = "pill live";
+            liveTag.textContent = "● NO AR";
+            liveTag.style.display = onAir ? "inline-flex" : "none";
+
+            const nextTag = document.createElement("span");
+            nextTag.className = "stanza-next-cue";
+            nextTag.textContent = "A seguir";
+            nextTag.style.display = isNext ? "inline" : "none";
+
+            rightGroup.appendChild(liveTag);
+            rightGroup.appendChild(nextTag);
+
+            if (liveReorderMode) {
+              const controls = document.createElement("div");
+              controls.className = "ed-stanza-controls";
+
+              const upBtn = document.createElement("button");
+              upBtn.type = "button";
+              upBtn.className = "ed-mini-btn";
+              upBtn.setAttribute("aria-label", "Mover estrofe para cima");
+              upBtn.innerHTML = ICONS.arrowUp;
+              upBtn.disabled = idx === 0;
+              upBtn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+              upBtn.addEventListener("click", function (e) {
+                e.stopPropagation();
+                moveLiveStanza(idx, idx - 1);
+              });
+
+              const downBtn = document.createElement("button");
+              downBtn.type = "button";
+              downBtn.className = "ed-mini-btn";
+              downBtn.setAttribute("aria-label", "Mover estrofe para baixo");
+              downBtn.innerHTML = ICONS.arrowDown;
+              downBtn.disabled = idx === stanzas.length - 1;
+              downBtn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+              downBtn.addEventListener("click", function (e) {
+                e.stopPropagation();
+                moveLiveStanza(idx, idx + 1);
+              });
+
+              controls.appendChild(upBtn);
+              controls.appendChild(downBtn);
+              rightGroup.appendChild(controls);
+            }
+
+            top.appendChild(rightGroup);
+
+            card._liveTag = liveTag;
+            card._nextTag = nextTag;
+
+            const body = document.createElement("div");
+            body.className = "stanza-text";
+            body.textContent = stanza.text || "";
+
+            card.appendChild(top);
+            card.appendChild(body);
+            card.addEventListener("click", function () {
+              if (liveReorderMode) return;
+              sendProjection({ action: "tapStanza", songId: song.id, index: idx });
+            });
+            card.addEventListener("keydown", function (e) {
+              if (liveReorderMode) return;
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                sendProjection({ action: "tapStanza", songId: song.id, index: idx });
+              }
+            });
+            listEl.appendChild(card);
+          });
+          pendingLiveHighlightIdx = -1;
+        } else {
+          const cards = listEl.children;
+          for (let i = 0; i < cards.length; i++) {
+            const card = cards[i];
+            const onAir = st.mode === "LIVE" && activeIdx === i;
+            const isNext = !onAir && st.mode === "LIVE" && i === activeIdx + 1;
+            card.classList.toggle("on-air", onAir);
+            if (card._liveTag) {
+              card._liveTag.style.display = onAir ? "inline-flex" : "none";
+            }
+            if (card._nextTag) {
+              card._nextTag.style.display = isNext ? "inline" : "none";
+            }
+          }
+        }
+      }
+
+      function moveLiveStanza(fromIdx, toIdx) {
+        if (!appState || !appState.activeSong || !Array.isArray(appState.activeSong.stanzas)) return;
+        const list = appState.activeSong.stanzas;
+        if (fromIdx === toIdx || fromIdx < 0 || fromIdx >= list.length || toIdx < 0 || toIdx >= list.length) return;
+
+        const updatedSong = stripClientSongFields(appState.activeSong);
+        updatedSong.stanzas = updatedSong.stanzas.map(function (s) {
+          return {
+            id: s.id || generateStanzaId(),
+            label: s.label || "Estrofe",
+            text: s.text || ""
+          };
+        });
+
+        const curIdx = Math.max(0, Math.min(updatedSong.stanzas.length - 1, Number((appState.state && appState.state.activeStanzaIndex) || 0)));
+        const activeStanzaId = updatedSong.stanzas[curIdx] ? updatedSong.stanzas[curIdx].id : "";
+
+        const moved = updatedSong.stanzas.splice(fromIdx, 1)[0];
+        updatedSong.stanzas.splice(toIdx, 0, moved);
+        updatedSong.updatedAt = Date.now();
+
+        let nextActiveIdx = curIdx;
+        if (activeStanzaId) {
+          const matched = updatedSong.stanzas.findIndex(function (s) { return s.id === activeStanzaId; });
+          if (matched >= 0) nextActiveIdx = matched;
+        }
+
+        const stored = upsertLocalSong(updatedSong, !tvOnline);
+        appState.activeSong = stored;
+        if (appState.state) {
+          appState.state.activeStanzaIndex = nextActiveIdx;
+        }
+        if (Array.isArray(appState.songs)) {
+          const sIdx = appState.songs.findIndex(function (s) { return s && s.id === stored.id; });
+          if (sIdx >= 0) appState.songs[sIdx] = stored;
+          else appState.songs.unshift(stored);
+        }
+        pendingLiveHighlightIdx = toIdx;
+        renderedSongKey = "";
+        lastSongsFingerprint = "";
+        renderLiveTab();
+        renderLibraryTab();
+
+        if (!serverUrl || !tvOnline) {
+          return;
+        }
+
+        const controller = typeof AbortController === "function" ? new AbortController() : null;
+        const timer = controller ? setTimeout(function () {
+          try { controller.abort(); } catch (e) {}
+        }, 5000) : null;
+        const opts = {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(stripClientSongFields(updatedSong))
+        };
+        if (controller) opts.signal = controller.signal;
+
+        fetch(serverUrl + "/api/songs", opts)
+          .then(function (r) {
+            if (timer) clearTimeout(timer);
+            return r.text().then(function (txt) {
+              let data = null;
+              try { data = JSON.parse(txt); } catch (e) {}
+              if (!r.ok || !data || data.ok === false) {
+                throw new Error((data && data.error) || ("HTTP " + r.status));
+              }
+              return data;
+            });
+          })
+          .then(function (data) {
+            tvOnline = true;
+            const saved = data.savedSong || updatedSong;
+            upsertLocalSong(saved, false);
+            applyServerState(data);
+          })
+          .catch(function () {
+            if (timer) clearTimeout(timer);
+            upsertLocalSong(updatedSong, true);
+          });
+      }
+
+      function renderLibraryTab() {
+        const listEl = document.getElementById("library-list");
+        const songs = (appState && Array.isArray(appState.songs)) ? appState.songs : [];
+        const q = (document.getElementById("lib-filter-input").value || "").trim().toLowerCase();
+
+        const setlistCount = songs.filter(function (s) { return !!s.inSetlist; }).length;
+        document.getElementById("filter-setlist").innerHTML = ICONS.star + "<span>Repertório · " + setlistCount + "</span>";
+        document.getElementById("filter-all").innerHTML = ICONS.musicList + "<span>Todas na TV · " + songs.length + "</span>";
+
+        const filtered = songs.filter(function (s) {
+          if (libraryFilter === "setlist" && !s.inSetlist) return false;
+          if (q) {
+            const hay = ((s.title || "") + " " + (s.artist || "")).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        listEl.innerHTML = "";
+        if (filtered.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "card empty-box";
+          empty.innerHTML = "<div class='muted-note'>Nenhuma música nesta lista. Busque online, fotografe uma folha ou alterne para <strong>Todas na TV</strong>.</div>";
+          listEl.appendChild(empty);
+          return;
+        }
+
+        const sourceMap = {
+          letras: "Letras.mus.br",
+          lrclib: "LRCLIB",
+          lyricsovh: "Lyrics.ovh",
+          vagalume: "Vagalume",
+          camera_ai: "Câmera IA",
+          manual: "Salva na TV"
+        };
+
+        filtered.forEach(function (song) {
+          const card = document.createElement("div");
+          card.className = "card song-item";
+
+          const head = document.createElement("div");
+          head.className = "row-between";
+
+          const metaWrap = document.createElement("div");
+          metaWrap.style.minWidth = "0";
+          metaWrap.style.flex = "1";
+          const stLen = song.stanzas ? song.stanzas.length : 0;
+          const srcName = song.pendingSync
+            ? "Salva no celular · Aguardando TV"
+            : (sourceMap[song.source] || "TV");
+          metaWrap.innerHTML =
+            "<div style='font-weight:800;font-size:0.96rem;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + escapeHtml(song.title) + "</div>" +
+            "<div class='muted-note' style='font-size:0.76rem;margin-top:2px;'>" + escapeHtml(song.artist || "Sem artista") + " · " + stLen + " estrofes · " + escapeHtml(srcName) + "</div>";
+
+          const starBtn = document.createElement("button");
+          starBtn.type = "button";
+          starBtn.className = "star-icon-btn" + (song.inSetlist ? " is-starred" : "");
+          starBtn.setAttribute("aria-label", song.inSetlist ? "Remover do Repertório" : "Adicionar ao Repertório");
+          starBtn.innerHTML = song.inSetlist ? ICONS.star : ICONS.starOutline;
+          starBtn.addEventListener("click", function () {
+            toggleSetlist(song.id, !song.inSetlist);
+          });
+
+          head.appendChild(metaWrap);
+          head.appendChild(starBtn);
+
+          const actions = document.createElement("div");
+          actions.className = "song-actions";
+
+          const playBtn = document.createElement("button");
+          playBtn.type = "button";
+          playBtn.className = "btn btn-primary btn-sm";
+          playBtn.style.flex = "1";
+          playBtn.innerHTML = ICONS.tvPlay + "<span>Projetar</span>";
+          playBtn.addEventListener("click", function () {
+            sendProjection({ action: "selectSong", songId: song.id, index: 0, goLive: false });
+            switchTab("live");
+          });
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn btn-sm";
+          editBtn.innerHTML = ICONS.edit + "<span>Editar</span>";
+          editBtn.addEventListener("click", function () { openEditor(JSON.parse(JSON.stringify(song))); });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger btn-sm btn-icon";
+          delBtn.setAttribute("aria-label", "Excluir música");
+          delBtn.innerHTML = ICONS.trash;
+          delBtn.addEventListener("click", function () { deleteSong(song.id, song.title); });
+
+          actions.appendChild(playBtn);
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+
+          card.appendChild(head);
+          card.appendChild(actions);
+          listEl.appendChild(card);
+        });
+      }
+
+      function toggleSetlist(id, nextVal) {
+        ensureLocalAppState();
+        const localList = loadLocalSongs();
+        const lIdx = localList.findIndex(function (s) { return s && s.id === id; });
+        if (lIdx >= 0) {
+          localList[lIdx].inSetlist = nextVal;
+          localList[lIdx].updatedAt = Date.now();
+          if (!tvOnline) localList[lIdx].pendingSync = true;
+          saveLocalSongs(localList);
+        }
+        if (appState && Array.isArray(appState.songs)) {
+          const sIdx = appState.songs.findIndex(function (s) { return s && s.id === id; });
+          if (sIdx >= 0) {
+            appState.songs[sIdx].inSetlist = nextVal;
+            appState.songs[sIdx].updatedAt = Date.now();
+            if (!tvOnline) appState.songs[sIdx].pendingSync = true;
+            lastSongsFingerprint = "";
+            renderLibraryTab();
+          }
+        }
+        if (!serverUrl || !tvOnline) return;
+        fetch(serverUrl + "/api/songs/setlist", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: id, inSetlist: nextVal })
+        }).then(function (r) { return r.json(); })
+          .then(applyServerState)
+          .catch(function () {});
+      }
+
+      function deleteSong(id, title) {
+        if (!confirm("Remover \"" + title + "\"?")) return;
+        removeLocalSong(id);
+        if (appState && Array.isArray(appState.songs)) {
+          appState.songs = appState.songs.filter(function (s) { return s && s.id !== id; });
+          if (appState.activeSong && appState.activeSong.id === id) {
+            appState.activeSong = null;
+            if (appState.state) {
+              appState.state.activeSongId = "";
+              appState.state.activeStanzaIndex = 0;
+              appState.state.mode = "IDLE";
+            }
+            renderLiveTab();
+          }
+          lastSongsFingerprint = "";
+          renderLibraryTab();
+        }
+        if (!serverUrl || !tvOnline) {
+          showToast("Música removida.");
+          return;
+        }
+        fetch(serverUrl + "/api/songs?id=" + encodeURIComponent(id), { method: "DELETE" })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            applyServerState(data);
+            showToast("Música removida.");
+          })
+          .catch(function () {
+            showToast("Música removida no celular.");
+          });
+      }
+
+      // Navigation
+      window.switchTab = function (tab) {
+        currentTab = tab;
+        ["live", "library", "add", "settings"].forEach(function (t) {
+          document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+          document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+        });
+        document.getElementById("live-dock").style.display = tab === "live" ? "flex" : "none";
+        if (tab === "add") {
+          const hasKey = !!getPref("geminiApiKey", "").trim();
+          document.getElementById("ocr-key-warning").style.display = hasKey ? "none" : "block";
+        }
+      };
+
+      window.switchAddSub = function (sub) {
+        ["search", "camera", "paste"].forEach(function (s) {
+          document.getElementById("sub-" + s).classList.toggle("active", s === sub);
+          document.getElementById("pane-add-" + s).style.display = s === sub ? "flex" : "none";
+        });
+      };
+
+      // Online search & fetch (native bridge or TV server)
+      function callNative(method, arg) {
+        return new Promise(function (resolve, reject) {
+          const rid = "req_" + (reqSeq++);
+          pendingNative[rid] = { resolve: resolve, reject: reject };
+          try {
+            bridge[method](rid, arg);
+          } catch (e) {
+            delete pendingNative[rid];
+            reject(e);
+          }
+        });
+      }
+
+      window.onNativeCallback = function (rid, jsonStr) {
+        const entry = pendingNative[rid];
+        if (!entry) return;
+        delete pendingNative[rid];
+        try {
+          entry.resolve(JSON.parse(jsonStr));
+        } catch (e) {
+          entry.reject(e);
+        }
+      };
+
+      function cleanLyricsFallbackJs(raw) {
+        if (!raw || !String(raw).trim()) return [];
+        const text = String(raw).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+        const lines = text.split("\n");
+        const chordTokenRe = /^[\[(]?[A-G][#b♯♭]?(?:m|maj|min|dim|aug|sus|add|M)?[0-9]{0,2}[+°º]?(?:\([#b♯♭0-9mM,+\-\s]+\))?(?:\/[A-G][#b♯♭]?)?[\])]?$/;
+        const inlineBracketRe = /\[([A-G][#b♯♭]?(?:m|maj|min|dim|aug|sus|add|M)?[0-9]{0,2}[+°º]?(?:\([#b♯♭0-9mM,+\-\s]+\))?(?:\/[A-G][#b♯♭]?)?)\]/g;
+        const sectionOnlyRe = /^\s*[\[(]?((?:Pr[eé]-?)?(?:Refr[aã]o|Coro|Estribilho|Ponte|Bridge|Verso|Estrofe|Parte|Pre-?Chorus|Chorus|Verse|Final|Ending|Outro)(?:\s*[0-9ªº]+)?)\s*[\])]?\s*:?\s*$/i;
+        const inlineSectionRe = /^\s*[\[(]?((?:Pr[eé]-?)?(?:Refr[aã]o|Coro|Estribilho|Ponte|Bridge|Verso|Estrofe|Chorus|Verse)(?:\s*[0-9ªº]+)?)\s*[\])]?\s*:\s*(.+)$/i;
+        const nonLyricRe = /^\s*(?:[\[(]?(?:Intro(?:du[çc][aã]o)?|Solo|Interl[uú]dio|Instrumental|Passagem|Riff|Tab|Dedilhado|Obs(?:erva[çc][aã]o)?|Anota[çc][aã]o)[^\]]*[\])]?:?.*|(?:Tom|Afina[çc][aã]o|Capo(?:traste)?|Compasso|BPM|Ritmo|Velocidade)\s*:.*|[eEBGDAE]\s*\|[-0-9hpb\/~\s|xX]+\|?\s*)$/i;
+        const noiseOnlyRe = /^[|\-–—_\/\\*~•·\s]+$/;
+
+        function normLabel(lbl) {
+          const low = (lbl || "").trim().toLowerCase();
+          if (low.startsWith("pré") || low.startsWith("pre")) return "Pré-Refrão";
+          if (low.startsWith("refr") || low.startsWith("coro") || low.startsWith("chorus") || low.startsWith("estrib")) return "Refrão";
+          if (low.startsWith("ponte") || low.startsWith("bridge")) return "Ponte";
+          if (low.startsWith("final") || low.startsWith("ending") || low.startsWith("outro")) return "Final";
+          if (low.startsWith("verse") || low.startsWith("verso") || low.startsWith("estrofe") || low.startsWith("parte")) {
+            const digits = lbl.replace(/[^0-9]/g, "");
+            return digits ? ("Verso " + digits) : "Verso";
+          }
+          const t = (lbl || "").trim();
+          return t ? (t.charAt(0).toUpperCase() + t.slice(1)) : "Estrofe";
+        }
+
+        function isChordOnlyLine(line) {
+          const trimmed = (line || "").trim();
+          if (!trimmed) return false;
+          if (noiseOnlyRe.test(trimmed)) return true;
+          const tokens = trimmed.split(/\s+/);
+          let meaningful = 0;
+          let chordCount = 0;
+          let decorated = 0;
+          let plainWords = 0;
+          tokens.forEach(function (rawTok) {
+            const tok = rawTok.replace(/^[,;:.!?]+|[,;:.!?]+$/g, "");
+            if (!tok || tok === "|" || tok === "/" || tok === "%" || tok === "-") return;
+            if (/^\(?(\d+[xX]|[xX]\d+)\)?$/.test(tok)) return;
+            meaningful++;
+            if (chordTokenRe.test(tok)) {
+              chordCount++;
+              if (tok.length > 1 || (tok !== "A" && tok !== "E")) decorated++;
+            } else if (/[a-zà-ÿ]{2,}/.test(tok) || tok.length >= 3) {
+              plainWords++;
+            }
+          });
+          if (meaningful === 0) return true;
+          if (meaningful === 1 && chordCount === 1) return decorated === 1;
+          return (chordCount / meaningful) >= 0.65 && decorated >= 1 && plainWords === 0;
+        }
+
+        const blocks = [];
+        let current = { label: null, lines: [] };
+        lines.forEach(function (rawLine) {
+          let trimmed = rawLine.trim();
+          if (!trimmed) {
+            if (current.lines.length > 0) {
+              blocks.push(current);
+              current = { label: null, lines: [] };
+            }
+            return;
+          }
+          const secM = sectionOnlyRe.exec(trimmed);
+          if (secM) {
+            if (current.lines.length > 0) blocks.push(current);
+            current = { label: normLabel(secM[1]), lines: [] };
+            return;
+          }
+          const inlineM = inlineSectionRe.exec(trimmed);
+          if (inlineM) {
+            if (current.lines.length > 0) blocks.push(current);
+            current = { label: normLabel(inlineM[1]), lines: [] };
+            trimmed = inlineM[2].trim();
+          }
+          if (nonLyricRe.test(trimmed) || isChordOnlyLine(trimmed)) return;
+          const cleaned = trimmed
+            .replace(inlineBracketRe, "")
+            .replace(/^\s*[\[(]?(?:\d+\s*[xX]|[xX]\s*\d+)[\])]?\s*[:\-]?\s*/, "")
+            .replace(/\s*[\[(]?(?:\d+\s*[xX]|[xX]\s*\d+)[\])]?\s*$/, "")
+            .replace(/\s{2,}/g, " ")
+            .trim();
+          if (!cleaned || noiseOnlyRe.test(cleaned) || isChordOnlyLine(cleaned)) return;
+          current.lines.push(cleaned);
+        });
+        if (current.lines.length > 0) blocks.push(current);
+
+        const chunked = [];
+        blocks.forEach(function (b) {
+          if (b.lines.length <= 5) {
+            chunked.push(b);
+          } else {
+            for (let i = 0; i < b.lines.length; i += 4) {
+              chunked.push({ label: b.label, lines: b.lines.slice(i, i + 4) });
+            }
+          }
+        });
+
+        let verseCounter = 1;
+        return chunked.map(function (b) {
+          return {
+            id: "",
+            label: b.label || ("Verso " + (verseCounter++)),
+            text: b.lines.join("\n")
+          };
+        });
+      }
+
+      function cleanRawTextAsync(raw) {
+        if (bridge && typeof bridge.cleanLyricsSync === "function") {
+          try {
+            const parsed = JSON.parse(bridge.cleanLyricsSync(raw));
+            if (parsed && Array.isArray(parsed.stanzas)) {
+              return Promise.resolve(parsed.stanzas);
+            }
+          } catch (e) {}
+        }
+        if (!serverUrl) {
+          return Promise.resolve(cleanLyricsFallbackJs(raw));
+        }
+        const controller = typeof AbortController === "function" ? new AbortController() : null;
+        const timer = controller ? setTimeout(function () {
+          try { controller.abort(); } catch (e) {}
+        }, 5000) : null;
+        const opts = {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rawText: raw })
+        };
+        if (controller) opts.signal = controller.signal;
+        return fetch(serverUrl + "/api/clean-text", opts)
+          .then(function (r) {
+            if (timer) clearTimeout(timer);
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.json();
+          })
+          .then(function (res) {
+            return (res && Array.isArray(res.stanzas)) ? res.stanzas : cleanLyricsFallbackJs(raw);
+          })
+          .catch(function () {
+            if (timer) clearTimeout(timer);
+            return cleanLyricsFallbackJs(raw);
+          });
+      }
+
+      function fetchViaLetrasWebView(item) {
+        if (!item || !item.dns || !item.slug || location.protocol !== "file:") {
+          return Promise.reject(new Error("Fallback indisponível"));
+        }
+        const url = "https://www.letras.mus.br/" + encodeURIComponent(item.dns) + "/" + encodeURIComponent(item.slug) + "/";
+        return fetch(url)
+          .then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.text();
+          })
+          .then(function (html) {
+            const doc = new DOMParser().parseFromString(html, "text/html");
+            const box = doc.querySelector(".lyric-content, .lyric-original, .cnt-letra");
+            if (!box) throw new Error("Letra não encontrada na página");
+            const paras = [];
+            box.querySelectorAll("p").forEach(function (p) {
+              p.querySelectorAll("br").forEach(function (br) { br.replaceWith("\n"); });
+              const txt = (p.textContent || "").trim();
+              if (txt) paras.push(txt);
+            });
+            const raw = paras.join("\n\n");
+            if (!raw) throw new Error("Letra vazia");
+            return cleanRawTextAsync(raw).then(function (stanzas) {
+              return {
+                id: "",
+                title: item.title || "Música",
+                artist: item.artist || "",
+                source: "letras",
+                inSetlist: true,
+                stanzas: stanzas
+              };
+            });
+          });
+      }
+
+      function runOnlineSearch() {
+        const q = document.getElementById("online-query").value.trim();
+        if (!q) return;
+        const stEl = document.getElementById("online-status");
+        const resEl = document.getElementById("online-results");
+        stEl.style.display = "block";
+        stEl.textContent = "Buscando letra por nome ou trecho...";
+        resEl.innerHTML = "";
+
+        const promise = (bridge && typeof bridge.searchOnlineAsync === "function")
+          ? callNative("searchOnlineAsync", q)
+          : fetch(serverUrl + "/api/online-search?q=" + encodeURIComponent(q)).then(function (r) { return r.json(); });
+
+        promise.then(function (data) {
+          const list = (data && data.results) ? data.results : [];
+          if (list.length === 0) {
+            stEl.textContent = "Nenhuma letra encontrada. Tente fotografar a folha do cantor ou colar o texto.";
+            return;
+          }
+          stEl.style.display = "none";
+          const providerLabel = {
+            letras: "Letras.mus.br",
+            lrclib: "LRCLIB",
+            lyricsovh: "Lyrics.ovh"
+          };
+          list.forEach(function (item) {
+            const row = document.createElement("div");
+            row.className = "result-card";
+            const badgeText = providerLabel[item.provider] || "Online";
+
+            const info = document.createElement("div");
+            info.style.minWidth = "0";
+            info.style.flex = "1";
+            info.innerHTML =
+              "<div style='font-weight:700;font-size:0.86rem;color:#FFFFFF;'>" + escapeHtml(item.title) + "</div>" +
+              "<div class='muted-note' style='font-size:0.74rem;'>" + escapeHtml(item.artist) + " · " + badgeText + "</div>";
+
+            const impBtn = document.createElement("button");
+            impBtn.type = "button";
+            impBtn.className = "btn btn-primary btn-sm";
+            impBtn.style.minHeight = "34px";
+            impBtn.style.padding = "0 12px";
+            impBtn.style.fontSize = "0.76rem";
+            impBtn.textContent = "Importar";
+            impBtn.addEventListener("click", function () { fetchOnlineSong(item); });
+
+            row.appendChild(info);
+            row.appendChild(impBtn);
+            resEl.appendChild(row);
+          });
+        }).catch(function (err) {
+          stEl.textContent = "Erro na busca online: " + (err.message || err);
+        });
+      }
+
+      function fetchOnlineSong(item) {
+        const stEl = document.getElementById("online-status");
+        stEl.style.display = "block";
+        stEl.textContent = "Baixando e limpando letra de \"" + item.title + "\"...";
+
+        const payloadStr = JSON.stringify(item);
+        const promise = (bridge && typeof bridge.fetchOnlineLyricsAsync === "function")
+          ? callNative("fetchOnlineLyricsAsync", payloadStr)
+          : fetch(serverUrl + "/api/online-lyrics", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: payloadStr
+            }).then(function (r) { return r.json(); });
+
+        promise.then(function (data) {
+          if (data && data.ok && data.song) {
+            stEl.style.display = "none";
+            openEditor(data.song);
+            return;
+          }
+          return fetchViaLetrasWebView(item).then(function (song) {
+            stEl.style.display = "none";
+            openEditor(song);
+          }).catch(function () {
+            stEl.style.display = "none";
+            showToast((data && data.error) || "Falha ao baixar letra.");
+          });
+        }).catch(function (err) {
+          fetchViaLetrasWebView(item).then(function (song) {
+            stEl.style.display = "none";
+            openEditor(song);
+          }).catch(function () {
+            stEl.style.display = "none";
+            showToast("Erro ao baixar letra: " + (err.message || err));
+          });
+        });
+      }
+
+      // Camera & Gallery OCR
+      function clearOcrWatchdog() {
+        if (ocrWatchdogTimer) {
+          clearTimeout(ocrWatchdogTimer);
+          ocrWatchdogTimer = null;
+        }
+        ocrAbortController = null;
+      }
+
+      function startOcrWatchdog() {
+        if (ocrWatchdogTimer) {
+          clearTimeout(ocrWatchdogTimer);
+        }
+        ocrWatchdogTimer = setTimeout(function () {
+          ocrWatchdogTimer = null;
+          if (ocrAbortController) {
+            try { ocrAbortController.abort(); } catch (e) {}
+            ocrAbortController = null;
+          }
+          switchTab("add");
+          switchAddSub("camera");
+          const box = document.getElementById("ocr-status-box");
+          box.style.display = "block";
+          box.textContent = "Tempo esgotado ao analisar a foto. Verifique sua internet/chave Gemini e tente novamente.";
+        }, 70000);
+      }
+
+      window.onOcrStatus = function (jsonStr) {
+        try {
+          const st = JSON.parse(jsonStr);
+          const box = document.getElementById("ocr-status-box");
+          if (st && st.loading === false) {
+            clearOcrWatchdog();
+            if (st.message) {
+              box.style.display = "block";
+              box.textContent = st.message;
+            } else {
+              box.style.display = "none";
+              box.textContent = "";
+            }
+            return;
+          }
+          switchTab("add");
+          switchAddSub("camera");
+          box.style.display = "block";
+          box.textContent = (st && st.message) || "Processando foto...";
+          startOcrWatchdog();
+        } catch (e) {}
+      };
+
+      window.onOcrResult = function (jsonStr) {
+        clearOcrWatchdog();
+        const box = document.getElementById("ocr-status-box");
+        try {
+          const res = JSON.parse(jsonStr);
+          if (res.ok && res.song) {
+            box.style.display = "none";
+            openEditor(res.song);
+          } else {
+            switchTab("add");
+            switchAddSub("camera");
+            box.style.display = "block";
+            box.textContent = res.error || "Não foi possível ler a imagem.";
+          }
+        } catch (e) {
+          switchTab("add");
+          switchAddSub("camera");
+          box.style.display = "block";
+          box.textContent = "Erro ao processar resposta do OCR.";
+        }
+      };
+
+      function triggerOcr(mode) {
+        const apiKey = getPref("geminiApiKey", "").trim();
+        document.getElementById("ocr-key-warning").style.display = apiKey ? "none" : "block";
+        switchAddSub("camera");
+        if (!apiKey) {
+          showToast("Configure sua chave Gemini gratuita em Ajustes primeiro.");
+          return;
+        }
+        const box = document.getElementById("ocr-status-box");
+        box.style.display = "none";
+        box.textContent = "";
+        if (bridge && typeof bridge.captureCameraOcr === "function") {
+          if (mode === "camera") bridge.captureCameraOcr(apiKey);
+          else bridge.pickGalleryOcr(apiKey);
+          return;
+        }
+        const fi = document.getElementById("web-file-input");
+        if (mode === "camera") fi.setAttribute("capture", "environment");
+        else fi.removeAttribute("capture");
+        fi.value = "";
+        fi.click();
+      }
+
+      document.getElementById("web-file-input").addEventListener("change", function (ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const apiKey = getPref("geminiApiKey", "").trim();
+        switchTab("add");
+        switchAddSub("camera");
+        const box = document.getElementById("ocr-status-box");
+        if (!serverUrl) {
+          box.style.display = "block";
+          box.textContent = "Conecte primeiro na Android TV pelo Wi-Fi para ler fotos pelo navegador.";
+          return;
+        }
+
+        box.style.display = "block";
+        box.textContent = "1/2 Otimizando foto da folha...";
+        startOcrWatchdog();
+
+        function sendOcrToServer(base64, mimeType) {
+          box.style.display = "block";
+          box.textContent = "2/2 Enviando foto para Gemini IA e removendo cifras...";
+          if (ocrAbortController) {
+            try { ocrAbortController.abort(); } catch (e) {}
+          }
+          const controller = typeof AbortController === "function" ? new AbortController() : null;
+          ocrAbortController = controller;
+          const fetchTimeout = controller ? setTimeout(function () {
+            try { controller.abort(); } catch (e) {}
+          }, 65000) : null;
+
+          const fetchOpts = {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ imageBase64: base64, mimeType: mimeType || "image/jpeg", apiKey: apiKey })
+          };
+          if (controller) fetchOpts.signal = controller.signal;
+
+          fetch(serverUrl + "/api/ocr", fetchOpts)
+            .then(function (r) {
+              if (fetchTimeout) clearTimeout(fetchTimeout);
+              return r.text().then(function (txt) {
+                try {
+                  return JSON.parse(txt);
+                } catch (e) {
+                  return { ok: false, error: "Resposta inválida do servidor da TV (HTTP " + r.status + ")." };
+                }
+              });
+            })
+            .then(function (res) {
+              window.onOcrResult(JSON.stringify(res));
+            })
+            .catch(function (err) {
+              if (fetchTimeout) clearTimeout(fetchTimeout);
+              clearOcrWatchdog();
+              box.style.display = "block";
+              box.textContent = (err && err.name === "AbortError")
+                ? "Tempo esgotado ao enviar foto para a TV. Tente novamente."
+                : ("Erro ao enviar foto para a TV: " + ((err && err.message) || err));
+            });
+        }
+
+        function fallbackReadRawFile() {
+          if (file.size > 8 * 1024 * 1024) {
+            clearOcrWatchdog();
+            box.style.display = "block";
+            box.textContent = "Não foi possível ler esta imagem (arquivo muito grande). Tente tirar outra foto em formato JPG/PNG.";
+            return;
+          }
+          const reader = new FileReader();
+          reader.onerror = function () {
+            clearOcrWatchdog();
+            box.style.display = "block";
+            box.textContent = "Não foi possível ler esta imagem. Tente tirar outra foto em formato JPG/PNG.";
+          };
+          reader.onload = function () {
+            const result = typeof reader.result === "string" ? reader.result : "";
+            const comma = result.indexOf(",");
+            if (comma < 0 || !result.slice(comma + 1)) {
+              clearOcrWatchdog();
+              box.style.display = "block";
+              box.textContent = "Não foi possível ler esta imagem. Tente tirar outra foto em formato JPG/PNG.";
+              return;
+            }
+            sendOcrToServer(result.slice(comma + 1), file.type || "image/jpeg");
+          };
+          try {
+            reader.readAsDataURL(file);
+          } catch (e) {
+            clearOcrWatchdog();
+            box.style.display = "block";
+            box.textContent = "Não foi possível ler esta imagem. Tente tirar outra foto em formato JPG/PNG.";
+          }
+        }
+
+        try {
+          const objUrl = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = function () {
+            try { URL.revokeObjectURL(objUrl); } catch (e) {}
+            try {
+              const maxDim = 1280;
+              let w = img.width, h = img.height;
+              if (!w || !h) {
+                fallbackReadRawFile();
+                return;
+              }
+              if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL("image/jpeg", 0.80);
+              const base64 = dataUrl.split(",")[1];
+              if (!base64) {
+                fallbackReadRawFile();
+                return;
+              }
+              sendOcrToServer(base64, "image/jpeg");
+            } catch (e) {
+              fallbackReadRawFile();
+            }
+          };
+          img.onerror = function () {
+            try { URL.revokeObjectURL(objUrl); } catch (e) {}
+            fallbackReadRawFile();
+          };
+          img.src = objUrl;
+        } catch (e) {
+          fallbackReadRawFile();
+        }
+      });
+
+      // Paste cleaner
+      function runPasteClean() {
+        const title = document.getElementById("paste-title").value.trim() || "Música Nova";
+        const artist = document.getElementById("paste-artist").value.trim();
+        const raw = document.getElementById("paste-raw").value;
+        if (!raw.trim()) {
+          showToast("Cole a letra ou cifra primeiro.");
+          return;
+        }
+        const handleStanzas = function (stanzas) {
+          if (!stanzas || stanzas.length === 0) {
+            showToast("Não sobraram versos cantados após limpar as cifras.");
+            return;
+          }
+          openEditor({
+            id: "",
+            title: title,
+            artist: artist,
+            source: "manual",
+            inSetlist: true,
+            stanzas: stanzas
+          });
+        };
+
+        cleanRawTextAsync(raw)
+          .then(handleStanzas)
+          .catch(function () { showToast("Não foi possível limpar o texto."); });
+      }
+
+      function setEditorStatus(msg, isError) {
+        const el = document.getElementById("ed-status");
+        if (!el) return;
+        if (!msg) {
+          el.style.display = "none";
+          el.textContent = "";
+          el.className = "muted-note info-box";
+          return;
+        }
+        el.style.display = "block";
+        el.className = isError ? "muted-note warn-box" : "muted-note info-box";
+        el.textContent = msg;
+      }
+
+      function setEditorSavingUi(saving) {
+        isSavingSong = !!saving;
+        const bOnly = document.getElementById("btn-editor-save-only");
+        const bOpen = document.getElementById("btn-editor-save-open");
+        if (bOnly) bOnly.disabled = isSavingSong;
+        if (bOpen) bOpen.disabled = isSavingSong;
+      }
+
+      // Song Editor Modal
+      window.openEditor = function (song) {
+        activeDrag = null;
+        editingSong = cloneSong(song || {});
+        if (!Array.isArray(editingSong.stanzas)) editingSong.stanzas = [];
+        setEditorSavingUi(false);
+        setEditorStatus("", false);
+        document.getElementById("ed-title").value = editingSong.title || "";
+        document.getElementById("ed-artist").value = editingSong.artist || "";
+        document.getElementById("ed-setlist").checked = editingSong.inSetlist !== false;
+        renderEditorStanzas(-1);
+        const modal = document.getElementById("editor-modal");
+        modal.classList.add("open");
+        const sheet = modal.querySelector(".modal-sheet");
+        if (sheet) sheet.scrollTop = 0;
+      };
+
+      window.closeEditor = function () {
+        if (activeDrag && activeDrag.box) {
+          activeDrag.box.classList.remove("is-dragging");
+        }
+        activeDrag = null;
+        setEditorSavingUi(false);
+        setEditorStatus("", false);
+        document.getElementById("editor-modal").classList.remove("open");
+      };
+
+      function syncEditorStanzasFromDom() {
+        if (!editingSong) return;
+        const boxes = document.querySelectorAll("#ed-stanzas .editor-stanza-box");
+        const synced = [];
+        boxes.forEach(function (box, idx) {
+          const sel = box.querySelector("select");
+          const ta = box.querySelector("textarea");
+          synced.push({
+            id: box.dataset.stanzaId || "",
+            label: sel ? sel.value : ("Verso " + (idx + 1)),
+            text: ta ? ta.value : ""
+          });
+        });
+        editingSong.stanzas = synced;
+      }
+
+      function refreshEditorOrderBadges() {
+        const boxes = document.querySelectorAll("#ed-stanzas .editor-stanza-box");
+        const total = boxes.length;
+        boxes.forEach(function (box, idx) {
+          const posEl = box.querySelector(".ed-pos-num");
+          if (posEl) posEl.textContent = (idx + 1 < 10 ? "0" : "") + (idx + 1);
+          const upBtn = box.querySelector(".ed-btn-up");
+          if (upBtn) upBtn.disabled = idx === 0;
+          const downBtn = box.querySelector(".ed-btn-down");
+          if (downBtn) downBtn.disabled = idx === total - 1;
+        });
+      }
+
+      function moveEditorStanza(fromIdx, toIdx) {
+        if (!editingSong) return;
+        syncEditorStanzasFromDom();
+        const list = editingSong.stanzas || [];
+        if (fromIdx === toIdx || fromIdx < 0 || fromIdx >= list.length || toIdx < 0 || toIdx >= list.length) return;
+        const moved = list.splice(fromIdx, 1)[0];
+        list.splice(toIdx, 0, moved);
+        renderEditorStanzas(toIdx);
+      }
+
+      function onEditorDragMove(e) {
+        if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+        e.preventDefault();
+
+        const sheet = activeDrag.sheet;
+        if (sheet) {
+          const sRect = sheet.getBoundingClientRect();
+          if (e.clientY < sRect.top + 56) {
+            sheet.scrollTop = Math.max(0, sheet.scrollTop - 10);
+          } else if (e.clientY > sRect.bottom - 56) {
+            sheet.scrollTop += 10;
+          }
+        }
+
+        const box = activeDrag.box;
+        const container = activeDrag.container;
+        if (!box || !container) return;
+
+        const prev = box.previousElementSibling;
+        if (prev) {
+          const pRect = prev.getBoundingClientRect();
+          if (e.clientY < pRect.top + pRect.height * 0.55) {
+            container.insertBefore(box, prev);
+            const curIdx = Array.prototype.indexOf.call(container.children, box);
+            if (editingSong && Array.isArray(editingSong.stanzas) && curIdx >= 0 && curIdx + 1 < editingSong.stanzas.length) {
+              const tmp = editingSong.stanzas[curIdx];
+              editingSong.stanzas[curIdx] = editingSong.stanzas[curIdx + 1];
+              editingSong.stanzas[curIdx + 1] = tmp;
+            }
+            refreshEditorOrderBadges();
+            return;
+          }
+        }
+
+        const next = box.nextElementSibling;
+        if (next) {
+          const nRect = next.getBoundingClientRect();
+          if (e.clientY > nRect.top + nRect.height * 0.45) {
+            container.insertBefore(next, box);
+            const curIdx = Array.prototype.indexOf.call(container.children, box);
+            if (editingSong && Array.isArray(editingSong.stanzas) && curIdx > 0 && curIdx < editingSong.stanzas.length) {
+              const tmp = editingSong.stanzas[curIdx];
+              editingSong.stanzas[curIdx] = editingSong.stanzas[curIdx - 1];
+              editingSong.stanzas[curIdx - 1] = tmp;
+            }
+            refreshEditorOrderBadges();
+          }
+        }
+      }
+
+      function onEditorDragEnd(e) {
+        if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+        const box = activeDrag.box;
+        const container = activeDrag.container;
+        activeDrag = null;
+        if (box) box.classList.remove("is-dragging");
+        const finalIdx = (container && box)
+          ? Array.prototype.indexOf.call(container.children, box)
+          : -1;
+        syncEditorStanzasFromDom();
+        renderEditorStanzas(finalIdx);
+      }
+
+      function renderEditorStanzas(highlightIdx) {
+        const container = document.getElementById("ed-stanzas");
+        container.innerHTML = "";
+        const list = editingSong.stanzas || [];
+        const total = list.length;
+
+        list.forEach(function (st, idx) {
+          const box = document.createElement("div");
+          box.className = "editor-stanza-box";
+          box.dataset.stanzaId = st.id || "";
+          if (highlightIdx === idx) {
+            box.classList.add("just-moved");
+            setTimeout(function () { box.classList.remove("just-moved"); }, 650);
+          }
+
+          const top = document.createElement("div");
+          top.className = "ed-stanza-head";
+
+          const handle = document.createElement("button");
+          handle.type = "button";
+          handle.className = "ed-drag-handle";
+          handle.setAttribute("aria-label", "Arrastar para reordenar estrofe");
+          handle.innerHTML = ICONS.grip + '<span class="ed-pos-num">' + (idx + 1 < 10 ? "0" : "") + (idx + 1) + "</span>";
+          handle.addEventListener("pointerdown", function (e) {
+            if (e.button !== undefined && e.button !== 0) return;
+            e.preventDefault();
+            syncEditorStanzasFromDom();
+            box.classList.add("is-dragging");
+            activeDrag = {
+              box: box,
+              pointerId: e.pointerId,
+              sheet: document.querySelector("#editor-modal .modal-sheet"),
+              container: container
+            };
+            try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+          });
+
+          const sel = document.createElement("select");
+          ["Verso " + (idx + 1), "Pré-Refrão", "Refrão", "Ponte", "Final"].forEach(function (optLbl) {
+            const o = document.createElement("option");
+            o.value = optLbl;
+            o.textContent = optLbl;
+            sel.appendChild(o);
+          });
+          if (st.label && !Array.from(sel.options).some(function (o) { return o.value === st.label; })) {
+            const custom = document.createElement("option");
+            custom.value = st.label;
+            custom.textContent = st.label;
+            sel.appendChild(custom);
+          }
+          sel.value = st.label || ("Verso " + (idx + 1));
+          sel.addEventListener("change", function () { st.label = sel.value; });
+
+          const controls = document.createElement("div");
+          controls.className = "ed-stanza-controls";
+
+          const upBtn = document.createElement("button");
+          upBtn.type = "button";
+          upBtn.className = "ed-mini-btn ed-btn-up";
+          upBtn.setAttribute("aria-label", "Mover estrofe para cima");
+          upBtn.innerHTML = ICONS.arrowUp;
+          upBtn.disabled = idx === 0;
+          upBtn.addEventListener("click", function () { moveEditorStanza(idx, idx - 1); });
+
+          const downBtn = document.createElement("button");
+          downBtn.type = "button";
+          downBtn.className = "ed-mini-btn ed-btn-down";
+          downBtn.setAttribute("aria-label", "Mover estrofe para baixo");
+          downBtn.innerHTML = ICONS.arrowDown;
+          downBtn.disabled = idx === total - 1;
+          downBtn.addEventListener("click", function () { moveEditorStanza(idx, idx + 1); });
+
+          const rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "ed-mini-btn danger";
+          rm.setAttribute("aria-label", "Remover estrofe");
+          rm.innerHTML = ICONS.trash;
+          rm.addEventListener("click", function () {
+            syncEditorStanzasFromDom();
+            editingSong.stanzas.splice(idx, 1);
+            renderEditorStanzas(-1);
+          });
+
+          controls.appendChild(upBtn);
+          controls.appendChild(downBtn);
+          controls.appendChild(rm);
+
+          top.appendChild(handle);
+          top.appendChild(sel);
+          top.appendChild(controls);
+
+          const ta = document.createElement("textarea");
+          ta.style.minHeight = "82px";
+          ta.value = st.text || "";
+          ta.addEventListener("input", function () { st.text = ta.value; });
+
+          box.appendChild(top);
+          box.appendChild(ta);
+          container.appendChild(box);
+
+          if (highlightIdx === idx) {
+            requestAnimationFrame(function () {
+              try { box.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (_) {}
+            });
+          }
+        });
+      }
+
+      window.addEditorStanza = function () {
+        if (!editingSong) return;
+        syncEditorStanzasFromDom();
+        editingSong.stanzas.push({
+          id: generateStanzaId(),
+          label: "Verso " + (editingSong.stanzas.length + 1),
+          text: ""
+        });
+        renderEditorStanzas(editingSong.stanzas.length - 1);
+      };
+
+      function saveEditorSong(openLiveAfter) {
+        if (!editingSong || isSavingSong) return;
+        setEditorStatus("", false);
+
+        const title = document.getElementById("ed-title").value.trim() || "Sem título";
+        const artist = document.getElementById("ed-artist").value.trim();
+        const inSetlist = document.getElementById("ed-setlist").checked;
+
+        const stanzaBoxes = document.querySelectorAll("#ed-stanzas .editor-stanza-box");
+        const stanzas = [];
+        stanzaBoxes.forEach(function (box, idx) {
+          const sel = box.querySelector("select");
+          const ta = box.querySelector("textarea");
+          const txt = ta ? ta.value.trim() : "";
+          if (!txt) return;
+          stanzas.push({
+            id: box.dataset.stanzaId || generateStanzaId(),
+            label: sel ? sel.value : ("Verso " + (idx + 1)),
+            text: txt
+          });
+        });
+
+        if (stanzas.length === 0) {
+          setEditorStatus("Adicione pelo menos uma estrofe com texto.", true);
+          showToast("Adicione pelo menos uma estrofe com texto.");
+          return;
+        }
+
+        const songToSave = {
+          id: editingSong.id || generateSongId(),
+          title: title,
+          artist: artist,
+          source: editingSong.source || "manual",
+          inSetlist: inSetlist,
+          updatedAt: Date.now(),
+          stanzas: stanzas
+        };
+        editingSong.id = songToSave.id;
+        editingSong.title = title;
+        editingSong.artist = artist;
+        editingSong.inSetlist = inSetlist;
+        editingSong.stanzas = stanzas;
+
+        function finishLocalSave(savedSong, toastMsg) {
+          const stored = upsertLocalSong(savedSong, true);
+          ensureLocalAppState();
+          const list = Array.isArray(appState.songs) ? appState.songs.slice() : [];
+          const existingIdx = list.findIndex(function (s) { return s && s.id === stored.id; });
+          if (existingIdx >= 0) {
+            list[existingIdx] = stored;
+          } else {
+            list.unshift(stored);
+          }
+          appState.songs = list;
+          lastSongsFingerprint = "";
+          renderLibraryTab();
+          closeEditor();
+          showToast(toastMsg);
+          if (openLiveAfter) {
+            appState.activeSong = stored;
+            appState.state.activeSongId = stored.id;
+            appState.state.activeStanzaIndex = 0;
+            appState.state.mode = "IDLE";
+            renderedSongKey = "";
+            renderLiveTab();
+            switchTab("live");
+          } else if (appState.activeSong && appState.activeSong.id === stored.id) {
+            const prevIdx = Number((appState.state && appState.state.activeStanzaIndex) || 0);
+            const prevStanza = (appState.activeSong.stanzas && appState.activeSong.stanzas[prevIdx]) || null;
+            const prevId = prevStanza ? prevStanza.id : "";
+            let nextIdx = prevIdx;
+            if (prevId) {
+              const matched = stored.stanzas.findIndex(function (s) { return s.id === prevId; });
+              if (matched >= 0) nextIdx = matched;
+            }
+            nextIdx = Math.max(0, Math.min(Math.max(0, stored.stanzas.length - 1), nextIdx));
+            appState.activeSong = stored;
+            if (appState.state) appState.state.activeStanzaIndex = nextIdx;
+            renderedSongKey = "";
+            renderLiveTab();
+          }
+        }
+
+        if (!serverUrl) {
+          finishLocalSave(songToSave, "Música salva no celular! Será enviada à TV ao conectar.");
+          return;
+        }
+
+        setEditorSavingUi(true);
+        setEditorStatus("Salvando música...", false);
+
+        const controller = typeof AbortController === "function" ? new AbortController() : null;
+        const timeoutId = controller ? setTimeout(function () {
+          try { controller.abort(); } catch (e) {}
+        }, 5000) : null;
+
+        const fetchOpts = {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(songToSave)
+        };
+        if (controller) fetchOpts.signal = controller.signal;
+
+        fetch(serverUrl + "/api/songs", fetchOpts)
+          .then(function (r) {
+            if (timeoutId) clearTimeout(timeoutId);
+            return r.text().then(function (txt) {
+              let data = null;
+              try { data = JSON.parse(txt); } catch (e) {}
+              if (!r.ok || !data || data.ok === false) {
+                throw new Error((data && data.error) || ("HTTP " + r.status));
+              }
+              return data;
+            });
+          })
+          .then(function (data) {
+            tvOnline = true;
+            const saved = data.savedSong || songToSave;
+            upsertLocalSong(saved, false);
+            applyServerState(data);
+            closeEditor();
+            showToast("Música salva na TV!");
+            if (openLiveAfter) {
+              sendProjection({ action: "selectSong", songId: saved.id, index: 0, goLive: false });
+              switchTab("live");
+            }
+          })
+          .catch(function () {
+            finishLocalSave(songToSave, "TV offline — salva no celular e sincronizará ao conectar.");
+          })
+          .then(function () {
+            setEditorSavingUi(false);
+            setEditorStatus("", false);
+          });
+      }
+      window.saveEditorSong = saveEditorSong;
+
+      // LAN Discovery
+      window.onTvsDiscovered = function (jsonStr) {
+        const listEl = document.getElementById("discovered-tv-list");
+        try {
+          const tvs = JSON.parse(jsonStr) || [];
+          listEl.innerHTML = "";
+          if (tvs.length === 0) {
+            listEl.innerHTML = "<div class='muted-note'>Nenhuma TV encontrada automaticamente. Confira se a TV e o celular estão no mesmo Wi-Fi ou digite o IP exibido na TV.</div>";
+            return;
+          }
+          tvs.forEach(function (tv) {
+            const url = "http://" + tv.ip + ":" + tv.port;
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "result-card";
+            b.innerHTML =
+              "<div style='display:flex;align-items:center;gap:9px;min-width:0;'>" +
+              "<span style='color:var(--hope-cyan);'>" + ICONS.wifiTv + "</span>" +
+              "<div style='min-width:0;'>" +
+              "  <div style='font-weight:800;font-size:0.86rem;'>" + escapeHtml(tv.groupName || "OpenLyrics Cast TV") + "</div>" +
+              "  <div class='muted-note' style='font-size:0.74rem;'>" + escapeHtml(tv.ip + ":" + tv.port) + "</div>" +
+              "</div></div>" +
+              "<span class='pill live'>Conectar</span>";
+            b.addEventListener("click", function () {
+              connectToServer(url);
+              showToast("Conectado em " + tv.ip);
+            });
+            listEl.appendChild(b);
+          });
+
+          if (tvs.length >= 1) {
+            const firstUrl = "http://" + tvs[0].ip + ":" + tvs[0].port;
+            if (!serverUrl || (!tvOnline && serverUrl !== firstUrl)) {
+              connectToServer(firstUrl);
+            }
+          }
+        } catch (e) {}
+      };
+
+      function triggerDiscovery() {
+        if (bridge && typeof bridge.discoverTvsAsync === "function") {
+          document.getElementById("discovered-tv-list").innerHTML = "<div class='muted-note'>Procurando Android TV na rede Wi-Fi...</div>";
+          bridge.discoverTvsAsync();
+        } else {
+          showToast("Já conectado via navegador em " + location.host);
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function bindInstantButton(id, handler) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        let lastPointerTs = 0;
+        el.addEventListener("pointerdown", function (e) {
+          if (el.disabled) return;
+          if (e.button !== undefined && e.button !== 0) return;
+          lastPointerTs = Date.now();
+          handler();
+        });
+        el.addEventListener("click", function () {
+          if (el.disabled) return;
+          if (Date.now() - lastPointerTs < 650) return;
+          handler();
+        });
+      }
+
+      function stepStanza(delta) {
+        if (appState && appState.activeSong && Array.isArray(appState.activeSong.stanzas) && appState.activeSong.stanzas.length > 0) {
+          const cur = Number((appState.state && appState.state.activeStanzaIndex) || 0);
+          const maxIdx = appState.activeSong.stanzas.length - 1;
+          const nextIdx = Math.max(0, Math.min(maxIdx, cur + delta));
+          sendProjection({ action: "tapStanza", songId: appState.activeSong.id, index: nextIdx });
+        } else {
+          sendProjection({ action: "step", delta: delta });
+        }
+      }
+
+      // Wire static buttons
+      document.getElementById("btn-conn-status").addEventListener("click", function () {
+        switchTab("settings");
+        triggerDiscovery();
+      });
+      bindInstantButton("btn-jump-chorus", function () {
+        sendProjection({ action: "jumpChorus" });
+      });
+      document.getElementById("btn-reorder-active").addEventListener("click", function () {
+        if (!appState || !appState.activeSong || !Array.isArray(appState.activeSong.stanzas) || appState.activeSong.stanzas.length <= 1) return;
+        liveReorderMode = !liveReorderMode;
+        renderedSongKey = "";
+        renderLiveTab();
+      });
+      document.getElementById("btn-reorder-done").addEventListener("click", function () {
+        if (!liveReorderMode) return;
+        liveReorderMode = false;
+        renderedSongKey = "";
+        renderLiveTab();
+      });
+      document.getElementById("btn-edit-active").addEventListener("click", function () {
+        if (appState && appState.activeSong) {
+          openEditor(JSON.parse(JSON.stringify(appState.activeSong)));
+        }
+      });
+      window.addEventListener("pointermove", onEditorDragMove, { passive: false });
+      window.addEventListener("pointerup", onEditorDragEnd);
+      window.addEventListener("pointercancel", onEditorDragEnd);
+      bindInstantButton("btn-prev-stanza", function () {
+        stepStanza(-1);
+      });
+      bindInstantButton("btn-next-stanza", function () {
+        stepStanza(1);
+      });
+      bindInstantButton("btn-mode-prayer", function () {
+        sendProjection({ action: "setMode", mode: "PRAYER" });
+      });
+      bindInstantButton("btn-mode-idle", function () {
+        sendProjection({ action: "setMode", mode: "IDLE" });
+      });
+      bindInstantButton("btn-font-down", function () {
+        sendProjection({ fontDelta: -0.1 });
+      });
+      bindInstantButton("btn-font-up", function () {
+        sendProjection({ fontDelta: 0.1 });
+      });
+
+      document.getElementById("filter-setlist").addEventListener("click", function () {
+        libraryFilter = "setlist";
+        this.classList.add("active");
+        document.getElementById("filter-all").classList.remove("active");
+        renderLibraryTab();
+      });
+      document.getElementById("filter-all").addEventListener("click", function () {
+        libraryFilter = "all";
+        this.classList.add("active");
+        document.getElementById("filter-setlist").classList.remove("active");
+        renderLibraryTab();
+      });
+      document.getElementById("lib-filter-input").addEventListener("input", renderLibraryTab);
+
+      document.getElementById("btn-online-search").addEventListener("click", runOnlineSearch);
+      document.getElementById("online-query").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); runOnlineSearch(); }
+      });
+
+      document.getElementById("btn-cam-capture").addEventListener("click", function () { triggerOcr("camera"); });
+      document.getElementById("btn-cam-gallery").addEventListener("click", function () { triggerOcr("gallery"); });
+      document.getElementById("btn-quick-cam-capture").addEventListener("click", function () { triggerOcr("camera"); });
+      document.getElementById("btn-quick-cam-gallery").addEventListener("click", function () { triggerOcr("gallery"); });
+      document.getElementById("btn-clean-paste").addEventListener("click", runPasteClean);
+      document.getElementById("btn-editor-save-only").addEventListener("click", function () { saveEditorSong(false); });
+      document.getElementById("btn-editor-save-open").addEventListener("click", function () { saveEditorSong(true); });
+
+      document.getElementById("btn-scan-tvs").addEventListener("click", triggerDiscovery);
+      document.getElementById("btn-connect-manual").addEventListener("click", function () {
+        const val = document.getElementById("manual-ip-input").value.trim();
+        if (!val) return;
+        connectToServer(val);
+        showToast("Conectando em " + val);
+      });
+      document.getElementById("btn-save-group-name").addEventListener("click", function () {
+        const cn = document.getElementById("group-name-input").value.trim();
+        if (cn) {
+          sendProjection({ groupName: cn });
+          showToast("Nome atualizado na TV!");
+        }
+      });
+
+      const keyInput = document.getElementById("gemini-key-input");
+      keyInput.value = getPref("geminiApiKey", "");
+      document.getElementById("btn-toggle-key").addEventListener("click", function () {
+        keyInput.type = keyInput.type === "password" ? "text" : "password";
+      });
+      document.getElementById("btn-save-gemini-key").addEventListener("click", function () {
+        setPref("geminiApiKey", keyInput.value.trim());
+        document.getElementById("ocr-key-warning").style.display = keyInput.value.trim() ? "none" : "block";
+        showToast("Chave Gemini salva no celular!");
+      });
+
+      // Boot sequence
+      ensureLocalAppState();
+      renderLibraryTab();
+      renderLiveTab();
+      if (location.protocol.startsWith("http")) {
+        connectToServer(location.origin);
+      } else {
+        const savedUrl = getPref("serverUrl", "");
+        if (savedUrl) connectToServer(savedUrl);
+        if (bridge && typeof bridge.discoverTvsAsync === "function") {
+          setTimeout(function () { bridge.discoverTvsAsync(); }, 250);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

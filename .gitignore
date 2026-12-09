@@ -1,0 +1,19 @@
+# Build & runtime outputs
+build/
+dist/
+preview-data/
+
+# Packages & signing keys
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+
+# Python / OS / IDE
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
